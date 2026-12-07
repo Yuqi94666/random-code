@@ -1,10 +1,9 @@
-const DCP15834CONSTANTS = {
-    EXPERIMENT_ID: 'DCP15834',
+const DCP15636CONSTANTS = {
+    EXPERIMENT_ID: 'DCP-15636',
     EXPERIMENT_VARIANT: 'variant',
     TARGET_ELEMENT: '[data-testid="plans"]',
     PLAN_CARD_SELECTOR: '[data-testid^="plan-card-PRD_PREPAID_"]',
 
-    // 每个 filter 显示的 data 值；没选任何 filter 时全部显示
     FILTER_MAPPING: {
         expiry7: [5],
         expiry28: [75, 90, 120, 165],
@@ -15,10 +14,10 @@ const DCP15834CONSTANTS = {
     MUTATION_DEBOUNCE: 500,
 
     TEMPLATE_HTML: `
-<section class="filter-section" id="dcp15834-filter-section">
+<section class="filter-section" id="DCP-15636-filter-section">
     <div class="s-12 l-12">
-        <div id="wrapper-DCP15834-Prepaid-filter">
-            <div id="DCP15834-Prepaid-filterHolder">
+        <div id="wrapper-DCP-15636-Prepaid-filter">
+            <div id="DCP-15636-Prepaid-filterHolder">
                 <div class="title">Choose a plan that suits you</div>
                 <p>And explore our best value plans (top 3 plans with lowest cost per GB) and special offers</p>
                 <div id="deviceSelector" role="group">
@@ -47,14 +46,14 @@ const DCP15834CONSTANTS = {
 
     CUSTOM_CSS: `
         .filter-section{background:rgb(244,244,244);}
-        #DCP15834-Prepaid-filter{max-width:1180px;margin:0 auto;padding:20px 10px;}
-        #DCP15834-Prepaid-filterHolder{max-width:1180px;margin:0 auto;padding:20px 10px;}
-        #DCP15834-Prepaid-filterHolder .title{padding:16px 0;font-size:18px;font-weight:700;}
-        #DCP15834-Prepaid-filterHolder .counter{padding:20px 0 10px 0;font-size:18px;}
-        #DCP15834-Prepaid-filterHolder span{display:inline-block;}
-        #DCP15834-Prepaid-filterHolder span input{opacity:0;width:0;height:0;}
-        #DCP15834-Prepaid-filterHolder span label{display:inline-flex;padding:6px 12px 6px 20px;border-radius:20px;background:#fff;cursor:pointer;margin:4px 0;}
-        #DCP15834-Prepaid-filterHolder span input:checked+label{background:#e60000;color:#fff;}
+        #DCP-15636-Prepaid-filter{max-width:1180px;margin:0 auto;padding:20px 10px;}
+        #DCP-15636-Prepaid-filterHolder{max-width:1180px;margin:0 auto;padding:20px 10px;}
+        #DCP-15636-Prepaid-filterHolder .title{padding:16px 0;font-size:18px;font-weight:700;}
+        #DCP-15636-Prepaid-filterHolder .counter{padding:20px 0 10px 0;font-size:18px;}
+        #DCP-15636-Prepaid-filterHolder span{display:inline-block;}
+        #DCP-15636-Prepaid-filterHolder span input{opacity:0;width:0;height:0;}
+        #DCP-15636-Prepaid-filterHolder span label{display:inline-flex;padding:6px 12px 6px 20px;border-radius:20px;background:#fff;cursor:pointer;margin:4px 0;}
+        #DCP-15636-Prepaid-filterHolder span input:checked+label{background:#e60000;color:#fff;}
         .visible{font-weight:bold;}
         [data-dcp-hidden="1"]{display:none !important;}
     `
@@ -62,8 +61,8 @@ const DCP15834CONSTANTS = {
 
 const DCP15834OBJ = {
     currentFilters: [],
-    slideWidth: 0,     // 单个 slide 宽度（由 slick 自己写的 track 宽度推算）
-    appliedWidth: 0,   // 我们上次写入的 track 宽度，用来判断 slick 是否重置过
+    slideWidth: 0,
+    appliedWidth: 0,
     slidesToShow: 1,
     bound: false,
     observer: null,
@@ -84,23 +83,22 @@ const DCP15834OBJ = {
     },
 
     buildCSS: function () {
-        const id = `${DCP15834CONSTANTS.EXPERIMENT_ID}-styles`;
+        const id = `${DCP15636CONSTANTS.EXPERIMENT_ID}-styles`;
         if (document.getElementById(id)) return;
         const style = document.createElement('style');
         style.id = id;
-        style.textContent = DCP15834CONSTANTS.CUSTOM_CSS;
+        style.textContent = DCP15636CONSTANTS.CUSTOM_CSS;
         document.head.appendChild(style);
     },
 
-    // 已存在就不重建；被 React 清掉后会重建，并恢复勾选状态
     buildTemplate: function () {
-        if (document.getElementById('dcp15834-filter-section')) return;
-        const mainElement = document.querySelector(DCP15834CONSTANTS.TARGET_ELEMENT);
+        if (document.getElementById('DCP-15636-filter-section')) return;
+        const mainElement = document.querySelector(DCP15636CONSTANTS.TARGET_ELEMENT);
         if (!mainElement) {
             console.error('Could not find main plan list container');
             return;
         }
-        mainElement.insertAdjacentHTML('beforebegin', DCP15834CONSTANTS.TEMPLATE_HTML);
+        mainElement.insertAdjacentHTML('beforebegin', DCP15636CONSTANTS.TEMPLATE_HTML);
 
         this.currentFilters.forEach(id => {
             const cb = document.getElementById(id);
@@ -113,14 +111,14 @@ const DCP15834OBJ = {
         if (this.bound) return;
         this.bound = true;
 
-        // filter 勾选（事件委托，HTML 被重建也不用重新绑定）
+        // filter events (checkbox change)
         document.addEventListener('change', e => {
             const checkbox = e.target;
             if (!checkbox.matches || !checkbox.matches('input[name="deviceSelector"]')) return;
 
             const checkboxes = document.querySelectorAll('input[name="deviceSelector"]');
 
-            // 单选：选中一个就取消其他
+            // single selection: if one is checked, uncheck the others
             if (checkbox.checked) {
                 checkboxes.forEach(cb => { if (cb !== checkbox) cb.checked = false; });
             }
@@ -133,7 +131,7 @@ const DCP15834OBJ = {
             }
         });
 
-        // 捕获阶段拦截：到了最后一页就不让 slick 继续往后滑（slick 以为还有更多张）
+        // capture phase interception: when reaching the last page, prevent slick from sliding further (slick thinks there are more slides)
         document.addEventListener('click', e => {
             if (!e.target.closest) return;
             const carousel = this.getCarousel();
@@ -152,7 +150,7 @@ const DCP15834OBJ = {
             setTimeout(() => this.updateArrows(), 60);
         }, true);
 
-        // resize 后 slick 会重算宽度，重新应用当前 filter
+        // after resize, slick will recalculate width, reapply current filter
         window.addEventListener('resize', () => {
             clearTimeout(this._resizeTimer);
             this._resizeTimer = setTimeout(() => this.applyFilters(this.currentFilters, false), 300);
@@ -169,9 +167,9 @@ const DCP15834OBJ = {
         return el.getAttribute('data-dcp-hidden') === '1';
     },
 
-    // 只取装着 plan card 的那个 carousel，避免影响页面上其他 slick
+    // Only get the carousel that contains the plan card, avoid affecting other slicks on the page
     getTrack: function () {
-        for (const card of document.querySelectorAll(DCP15834CONSTANTS.PLAN_CARD_SELECTOR)) {
+        for (const card of document.querySelectorAll(DCP15636CONSTANTS.PLAN_CARD_SELECTOR)) {
             const track = card.closest('.slick-track');
             if (track) return track;
         }
@@ -189,8 +187,8 @@ const DCP15834OBJ = {
     },
 
     /*
-     * 页面里同时渲染了两套卡片：desktop 的 slick carousel 和 mobile 的列表，
-     * 用 CSS 媒体查询二选一显示。所以两套都要隐藏/恢复，不能按屏幕宽度只处理一套。
+     * The page renders two sets of cards simultaneously: the desktop slick carousel and the mobile list.
+     * CSS media queries display only one of them at a time. Therefore, both sets need to be hidden/restored, and we cannot handle only one set based on screen width.
      */
     getSlickContainers: function () {
         const track = this.getTrack();
@@ -201,7 +199,7 @@ const DCP15834OBJ = {
         return [...this.getSlickContainers(), ...this.getListContainers()];
     },
 
-    // 当前真正显示在屏幕上的那一套（计数器按它算）
+    // The set that is actually visible on the screen (the counter is based on this)
     getActiveContainers: function () {
         const track = this.getTrack();
         if (track && track.getClientRects().length > 0) return this.getSlickContainers();
@@ -210,13 +208,13 @@ const DCP15834OBJ = {
     },
 
     /*
-     * mobile 列表：不依赖写死的 selector
-     * 1. 取所有不在 slick 里的 plan card
-     * 2. 找到包含它们的最近共同祖先
-     * 3. 共同祖先的每个直接子元素 = 一张卡的外层容器
+     * mobile list: does not rely on hard-coded selectors
+     * 1. Get all plan cards not in slick
+     * 2. Find the nearest common ancestor that contains them
+     * 3. Each direct child of the common ancestor = outer container of a card
      */
     getListContainers: function () {
-        const all = [...document.querySelectorAll(DCP15834CONSTANTS.PLAN_CARD_SELECTOR)]
+        const all = [...document.querySelectorAll(DCP15636CONSTANTS.PLAN_CARD_SELECTOR)]
             .filter(card => !card.closest('.slick-track'));
         const cards = all.filter(card => !all.some(other => other !== card && other.contains(card)));
         if (!cards.length) return [];
@@ -236,7 +234,7 @@ const DCP15834OBJ = {
         return containers;
     },
 
-    // 没有 slick 的列表（mobile）：找到横向滚动的容器，回到最左边
+    // Mobile list without slick: find the horizontally scrollable container and scroll back to the leftmost position
     resetListScroll: function () {
         const containers = this.getListContainers();
         if (!containers.length) return;
@@ -256,7 +254,7 @@ const DCP15834OBJ = {
         return this.getSlickContainers().filter(el => !this.isHidden(el)).length;
     },
 
-    // 当前页位置：以 slick 自己维护的 active dot 为准
+    // Current page position: based on the active dot maintained by slick itself
     getPos: function () {
         const carousel = this.getCarousel();
         if (!carousel) return 0;
@@ -277,28 +275,28 @@ const DCP15834OBJ = {
         }
 
         return activeFilters.some(filter => {
-            const mapping = DCP15834CONSTANTS.FILTER_MAPPING[filter];
+            const mapping = DCP15636CONSTANTS.FILTER_MAPPING[filter];
             return Array.isArray(mapping) && dataValue !== null && mapping.includes(dataValue);
         });
     },
 
     // ==================== APPLY FILTERS ====================
-    // resetPosition = true 仅在用户点击 filter 时回到第一页
+    // resetPosition = true: only scroll back to the first page when the user clicks a filter
     applyFilters: function (activeFilters, resetPosition) {
         const track = this.getTrack();
         const slickShown = !!track && track.getClientRects().length > 0;
 
-        // 用户点 filter 时，先回到第一页，避免停在已经被隐藏的位置
+        // When the user clicks a filter, first scroll back to the first page to avoid staying on a position that has been hidden
         if (resetPosition) {
             if (slickShown) this.resetCarouselPosition();
             this.resetListScroll();
         }
 
-        // 1. 两套卡片都隐藏没选中的 plan（不删节点，取消 filter 时直接恢复）
+        // 1. Hide all plan cards that are not selected by the active filters (both desktop and mobile sets)
         this.getContainers().forEach(container => {
-            const plan = container.matches(DCP15834CONSTANTS.PLAN_CARD_SELECTOR)
+            const plan = container.matches(DCP15636CONSTANTS.PLAN_CARD_SELECTOR)
                 ? container
-                : container.querySelector(DCP15834CONSTANTS.PLAN_CARD_SELECTOR);
+                : container.querySelector(DCP15636CONSTANTS.PLAN_CARD_SELECTOR);
             this.setHidden(container, !this.shouldShowPlan(plan, activeFilters));
         });
 
@@ -306,7 +304,7 @@ const DCP15834OBJ = {
         if (track) this.syncCarousel(resetPosition);
     },
 
-    // 让 slick 回到第一页：优先用 jQuery slick 的 API，没有（如 react-slick）就点第一个 dot
+    // Scroll slick back to the first page: prefer using jQuery slick API, if not available (e.g., react-slick), click the first dot
     resetCarouselPosition: function () {
         const carousel = this.getCarousel();
         if (!carousel) return;
@@ -316,17 +314,17 @@ const DCP15834OBJ = {
                 window.jQuery(carousel).slick('slickGoTo', 0, true);
                 return;
             }
-        } catch (e) { /* 不是 jQuery slick，走下面的 fallback */ }
+        } catch (e) { /* Not jQuery slick, use the fallback below */ }
 
         const firstDot = carousel.querySelector('.slick-dots li:first-child button');
         if (firstDot && this.getPos() > 0) firstDot.click();
     },
 
-    // ==================== CAROUSEL（沿用 hide $40 脚本的做法） ====================
+    // ==================== CAROUSEL (following the approach of the hide $40 script) ====================
     syncCarousel: function (resetPosition) {
         const track = this.getTrack();
         if (!track || !track.style.width) return;
-        // slick 被媒体查询隐藏时（mobile）宽度都是 0，不处理；切回 desktop 时 resize 会重新应用
+        // When slick is hidden by media queries (mobile), the width is 0, do not process; when switching back to desktop, resize will reapply
         if (!track.getClientRects().length) return;
 
         const carousel = this.getCarousel();
@@ -336,7 +334,7 @@ const DCP15834OBJ = {
         const visible = visibleSlides.length;
         if (!carousel || !total || !visible) return;
 
-        // 1. 宽度：当前宽度不是我们写的 => slick 重置过，重新推算单个 slide 宽度
+        // 1. Width: if the current width is not what we set => slick has reset it, recalculate the width of a single slide
         const current = parseFloat(track.style.width);
         if (!this.slideWidth || Math.abs(current - this.appliedWidth) > 1) {
             this.slideWidth = current / total;
@@ -345,11 +343,11 @@ const DCP15834OBJ = {
         track.style.setProperty('width', `${width}px`, 'important');
         this.appliedWidth = width;
 
-        // 2. grid 列数
+        // 2. Number of grid columns
         track.style.setProperty('grid-template-columns', `repeat(${visible}, 1fr)`, 'important');
 
-        // 2.1 选中 filter 时，把可见的 slide 明确钉在第 1 行、第 1..N 列
-        //     （不依赖 grid 自动排布，避免被 track 里别的占位元素挤到第 2 行）
+        // 2.1 When a filter is selected, explicitly pin the visible slides to the first row and columns 1..N
+        //     (do not rely on automatic grid layout to avoid being pushed to the second row by other placeholder elements in the track)
         const filtering = this.currentFilters.length > 0;
         slides.forEach(slide => {
             const col = visibleSlides.indexOf(slide);
@@ -362,7 +360,7 @@ const DCP15834OBJ = {
             }
         });
 
-        // 2.2 slick 默认给 track 设了 margin: auto，track 变窄后会居中，这里改成靠左
+        // 2.2 By default, slick sets margin: auto on the track, which centers it when it becomes narrower; here we change it to align left
         if (filtering) {
             track.style.setProperty('margin-left', '0px', 'important');
             track.style.setProperty('margin-right', 'auto', 'important');
@@ -371,13 +369,13 @@ const DCP15834OBJ = {
             track.style.removeProperty('margin-right');
         }
 
-        // 3. 一屏显示几张
+        // 3. Number of slides visible in one screen
         const list = carousel.querySelector('.slick-list');
         this.slidesToShow = list
             ? Math.max(1, Math.round(list.getBoundingClientRect().width / this.slideWidth))
             : 1;
 
-        // 3.1 位置：不够一屏就固定在最左边；够一屏时用户点 filter 后回到第一页，其余交还给 slick
+        // 3.1 Position: if not enough to fill one screen, fix to the left; if enough, scroll back to the first page when the user clicks a filter, otherwise let slick handle it
         if (visible <= this.slidesToShow) {
             track.style.setProperty('transform', 'translate3d(0px, 0px, 0px)', 'important');
         } else if (track.style.getPropertyPriority('transform') === 'important') {
@@ -387,7 +385,7 @@ const DCP15834OBJ = {
             track.style.transform = 'translate3d(0px, 0px, 0px)';
         }
 
-        // 5. dots：只保留 (可见数 - 一屏数 + 1) 个，从末尾开始隐藏，始终保留第一个，并重新编号
+        // 5. Dots: only keep (visible - slidesToShow + 1) dots, hide from the end, always keep the first one, and renumber
         const dots = [...carousel.querySelectorAll('.slick-dots li')];
         const keep = Math.max(1, Math.min(dots.length, visible - this.slidesToShow + 1));
         dots.forEach((dot, index) => {
@@ -400,7 +398,7 @@ const DCP15834OBJ = {
             }
         });
 
-        // 6. 不够一屏时，箭头和 dots 全部隐藏
+        // 6. When not enough to fill one screen, hide all arrows and dots
         const hideControls = visible <= this.slidesToShow;
         carousel.querySelectorAll('.slick-prev, .slick-next, .slick-dots').forEach(el => {
             el.style.display = hideControls ? 'none' : '';
@@ -427,7 +425,7 @@ const DCP15834OBJ = {
 
         const set = (selector, value) => {
             const el = document.querySelector(`.counter ${selector}`);
-            // 值没变就不写，避免触发 MutationObserver 循环
+            // If the value hasn't changed, do not write it to avoid triggering a MutationObserver loop
             if (el && el.textContent !== String(value)) el.textContent = value;
         };
         set('.visible', visible);
@@ -435,7 +433,7 @@ const DCP15834OBJ = {
     },
 
     // ==================== RE-RENDER GUARD ====================
-    // React 重渲染后（SPA 跳转等）重建 filter HTML，并在 DOM 和 filter 状态不一致时重新应用
+    // After React re-renders (e.g., SPA navigation), rebuild the filter HTML and reapply if the DOM and filter state are inconsistent
     startDomObserver: function () {
         if (this.observer) return;
 
@@ -448,7 +446,7 @@ const DCP15834OBJ = {
                 } else {
                     this.updateCounter();
                 }
-            }, DCP15834CONSTANTS.MUTATION_DEBOUNCE);
+            }, DCP15636CONSTANTS.MUTATION_DEBOUNCE);
         });
 
         this.observer.observe(document.body, { childList: true, subtree: true });
@@ -459,9 +457,9 @@ const DCP15834OBJ = {
         if (!containers.length) return false;
 
         return containers.some(container => {
-            const plan = container.matches(DCP15834CONSTANTS.PLAN_CARD_SELECTOR)
+            const plan = container.matches(DCP15636CONSTANTS.PLAN_CARD_SELECTOR)
                 ? container
-                : container.querySelector(DCP15834CONSTANTS.PLAN_CARD_SELECTOR);
+                : container.querySelector(DCP15636CONSTANTS.PLAN_CARD_SELECTOR);
             const shouldHide = !this.shouldShowPlan(plan, this.currentFilters);
             return this.isHidden(container) !== shouldHide;
         });
@@ -472,9 +470,9 @@ const DCP15834OBJ = {
         try {
             if (typeof dataLayer !== 'undefined' && dataLayer) {
                 croWD.utils.launchTracking(
-                    DCP15834CONSTANTS.EXPERIMENT_ID,
+                    DCP15636CONSTANTS.EXPERIMENT_ID,
                     value,
-                    DCP15834CONSTANTS.EXPERIMENT_VARIANT,
+                    DCP15636CONSTANTS.EXPERIMENT_VARIANT,
                     ''
                 );
             } else {
@@ -486,14 +484,14 @@ const DCP15834OBJ = {
     },
 
     // ==================== BOOTSTRAP ====================
-    // 等 plans 容器和 plan card 都渲染出来；slick 没好时 syncCarousel 会直接 return，observer 之后再补
+    // Wait for the plans container and plan cards to be rendered; if slick is not ready, syncCarousel will return immediately, and the observer will handle it later
     init: function () {
         let retryCount = 0;
         const maxRetries = 20;
         const interval = setInterval(() => {
-            const el = document.querySelector(DCP15834CONSTANTS.TARGET_ELEMENT);
-            const card = document.querySelector(DCP15834CONSTANTS.PLAN_CARD_SELECTOR);
-            // 有 slick 就等 slick 初始化好；没有 slick（如 mobile）时，超过重试次数后直接按列表处理
+            const el = document.querySelector(DCP15636CONSTANTS.TARGET_ELEMENT);
+            const card = document.querySelector(DCP15636CONSTANTS.PLAN_CARD_SELECTOR);
+            // Wait for slick to be initialized if it exists; if not (e.g., on mobile), after exceeding max retries, handle as a regular list
             const ready = el && card && !!this.getTrack();
             if (ready) {
                 clearInterval(interval);
