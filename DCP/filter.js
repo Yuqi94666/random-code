@@ -152,10 +152,10 @@ const DCP18599OBJ = {
 
             const checkboxes = document.querySelectorAll('input[name="deviceSelector"]');
 
-            // single selection: if one is checked, uncheck the others
-            if (checkbox.checked) {
-                checkboxes.forEach(cb => { if (cb !== checkbox) cb.checked = false; });
-            }
+            // // single selection: if one is checked, uncheck the others
+            // if (checkbox.checked) {
+            //     checkboxes.forEach(cb => { if (cb !== checkbox) cb.checked = false; });
+            // }
 
             this.currentFilters = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
             this.applyFilters(this.currentFilters, true);
