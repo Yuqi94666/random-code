@@ -23,19 +23,55 @@ const DCP15636CONSTANTS = {
                 <div id="deviceSelector" role="group">
                     <span>
                         <input id="expiry7" type="checkbox" name="deviceSelector" value="7 day expiry">
-                        <label for="expiry7">7 day plan</label>
+                        <label for="expiry7">7 day plan
+                        <span>
+							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
+								role="presentation">
+								<g stroke-width="2" fill="none" fill-rule="evenodd">
+									<path d="M0 0h24v24H0z"></path>
+									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
+								</g>
+							</svg></span>
+                        </label>
                     </span>
                     <span>
                         <input id="expiry28" type="checkbox" name="deviceSelector" value="28 day expiry">
-                        <label for="expiry28">28 day plan</label>
+                        <label for="expiry28">28 day plan
+                        <span>
+							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
+								role="presentation">
+								<g stroke-width="2" fill="none" fill-rule="evenodd">
+									<path d="M0 0h24v24H0z"></path>
+									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
+								</g>
+							</svg></span>
+                        </label>
                     </span>
                     <span>
                         <input id="expiry185" type="checkbox" name="deviceSelector" value="185 day expiry">
-                        <label for="expiry185">6 month plan</label>
+                        <label for="expiry185">6 month plan
+                        <span>
+							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
+								role="presentation">
+								<g stroke-width="2" fill="none" fill-rule="evenodd">
+									<path d="M0 0h24v24H0z"></path>
+									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
+								</g>
+							</svg></span>
+                        </label>
                     </span>
                     <span>
                         <input id="expiry365" type="checkbox" name="deviceSelector" value="365 day expiry">
-                        <label for="expiry365">12 month plan</label>
+                        <label for="expiry365">12 month plan
+                        <span>
+							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
+								role="presentation">
+								<g stroke-width="2" fill="none" fill-rule="evenodd">
+									<path d="M0 0h24v24H0z"></path>
+									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
+								</g>
+							</svg></span>
+                        </label>
                     </span>
                 </div>
                 <div class="counter">Showing <span class="visible"></span> of <span class="total"></span> results</div>
@@ -56,6 +92,11 @@ const DCP15636CONSTANTS = {
         #DCP-15636-Prepaid-filterHolder span input:checked+label{background:#e60000;color:#fff;}
         .visible{font-weight:bold;}
         [data-dcp-hidden="1"]{display:none !important;}
+        
+        #DCP-18599-Prepaid-filterHolder span label span { display: none; margin: 4px 0 0 8px; }
+        ß#DCP-18599-Prepaid-filterHolder span label span svg { display: block; height: 16px; width: 16px; }
+        ß#DCP-18599-Prepaid-filterHolder span input:checked + label { background-color: #e60000; color: #fff; }
+        ß#DCP-18599-Prepaid-filterHolder span input:checked + label span { display: block; }
     `
 };
 

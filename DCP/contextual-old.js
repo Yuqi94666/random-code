@@ -1,589 +1,695 @@
-const InlinebannerCONSTANTS = {
-    EXPERIMENT_ID: 'DCP-15766', // Experiment ID
-    EXPERIMENT_VARIANT: 'personalisation', // possible values: variant|control|personalisation
-    TARGET_ELEMENT: 'v522058c877e145a9716f32d7476b54b6c454e58a4f3229f336c855d07040c546', // Target element to be modified
-    TEMPLATE_HTML: `<style>
-                    #wrapper-DCP-15766 A {
-                        text-decoration: none;
-                    }
+'use strict';
+// if (typeof extension === 'undefined') {
+//   var extension = {
+//     id: 'DCP18198contextual',
+//     subscriber: 'iPhoneNPIEmitter',
+//     devicesList: JSON.stringify([
+//       {
+//         id: 'IPH_17_PRO',
+//         title: 'EOFY deals on iPhone 17 Pro.',
+//         description: 'Take another look and save with our EOFY offers.',
+//         tandc: 'Ends 30/06. T&amp;C apply.',
+//         image: 'https://www.vodafone.com.au/images/merch/events/eofy-2026/generic/1441-eofy-iphone-17-pro-inline-desktop.webp',
+//         image_mobile: 'https://www.vodafone.com.au/images/merch/events/eofy-2026/generic/1441-eofy-iphone-17-pro-inline-mobile.webp',
+//         cta_text: 'Shop now',
+//         cta_link: 'https://www.vodafone.com.au/mobile/mobile-phones/apple/iphone-17-pro'
+//       },
+//       {
+//         id: 'IPH_17_PRO_MAX',
+//         title: 'EOFY deals on iPhone 17 Pro Max.',
+//         description: 'Take another look and save with our EOFY offers.',
+//         tandc: 'Ends 30/06. T&amp;C apply.',
+//         image: 'https://www.vodafone.com.au/images/merch/events/eofy-2026/generic/1441-eofy-iphone-17-pro-max-inline-desktop.webp',
+//         image_mobile: 'https://www.vodafone.com.au/images/merch/events/eofy-2026/generic/1441-eofy-iphone-17-pro-max-inline-mobile.webp',
+//         cta_text: 'Shop now',
+//         cta_link: 'https://www.vodafone.com.au/mobile/mobile-phones/apple/iphone-17-pro-max'
+//       }
+//     ])
+//   };
+// }
 
-                    #wrapper-DCP-15766 A:hover .inline-banner-preview .cta {
-                        background-color: #900000;
-                    }
+var extensionRoot = typeof extension !== 'undefined' && extension ? extension : {};
+var extensionId = extensionRoot.id || extensionRoot.extensionID || 'DCP18198contextual';
 
-                    #wrapper-DCP-15766 A .inline-banner-preview {
-                        width: 100%;
-                        position: relative;
-                        border-radius: 6px;
-                        display: flex;
-                        flex-direction: row;
-                        align-items: center;
-                        justify-content: center;
-                        padding: 32px 100px;
-                        box-sizing: border-box;
-                        text-align: left;
-                        font-size: 40px;
-                        color: #333;
-                        font-family: var(--heading-desktop-h4-font-family, "VodafoneLight", sans-serif);
-                        box-shadow: rgba(0, 0, 0, .16) 0px 2px 8px 0px;
-                        background: #fff;
-                    }
+var CONTEXTUALCONSTANTS = {
+  EXPERIMENT_ID: extensionRoot.extensionID || extensionId,
+  EXPERIMENT_VARIANT: 'extension',
+  TRIGGER_NAME: extensionRoot.subscriber,
+  STORAGE_KEY: 'viewedProducts',
+  TARGET_SELECTOR: 'vha-previously-viewed',
+  BANNER_ID: extensionId + '-extension',
+  DEVICES_LIST: extensionRoot.devicesList,
 
-                    #wrapper-DCP-15766 A .inline-banner-preview .container {
-                        flex: 1;
-                        display: flex;
-                        flex-direction: row;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 32px;
-                        max-width: 980px;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .image {
-                        width: 180px;
-                        position: relative;
-                        height: 122px;
-                        text-align: right;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview img {
-                        max-width: 100%;
-                        max-height: 100%;
-                        -o-object-fit: contain;
-                        object-fit: contain;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .content {
-                        flex: 1;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: flex-start;
-                        justify-content: center;
-                        gap: 16px;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .header-and-sub {
-                        align-self: stretch;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: flex-start;
-                        justify-content: flex-start;
-                        gap: 12px;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .headline {
-                        align-self: stretch;
-                        position: relative;
-                        line-height: 48px;
-                        font-weight: 300;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .sub-headline {
-                        align-self: stretch;
-                        position: relative;
-                        font-size: 20px;
-                        line-height: 28px;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .terms {
-                        align-self: stretch;
-                        position: relative;
-                        font-size: 14px;
-                        line-height: 18px;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .button {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: flex-end;
-                        justify-content: center;
-                        padding: 10px;
-                        text-align: center;
-                        font-size: 20px;
-                        color: #fff;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .cta {
-                        border-radius: 6px;
-                        background-color: #e60000;
-                        height: 54px;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                        padding: 15px 20px;
-                        box-sizing: border-box;
-                        min-width: 150px;
-                        cursor: pointer;
-                        color: #fff;
-                        text-decoration: none;
-                    }
-                    // #wrapper-DCP-15766 A .inline-banner-preview .cta:hover {
-                    //     background-color: #900000;
-                    // }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .inline-banner-content {
-                        align-self: stretch;
-                        height: 24px;
-                        display: flex;
-                        flex-direction: row;
-                        align-items: center;
-                        justify-content: center;
-                    }
-
-                    #wrapper-DCP-15766 A .inline-banner-preview .inline-banner-button {
-                        position: relative;
-                        line-height: 24px;
-                        color: inherit;
-                        text-decoration: inherit;
-                    }
-#wrapper-DCP-15766 A .nbn-inline-banner{
-                        padding: 0px 100px 0 0;
-                    }
-                    #wrapper-DCP-15766 A .nbn-inline-banner .container{
-                        max-width: 100%;
-                    }
-                    #wrapper-DCP-15766 A .nbn-inline-banner .container .image{
-                        width: 280px;
-                        height: 214px;
-                    }
-                    #wrapper-DCP-15766 A .nbn-inline-banner .container .image img{
-                        height: 100%;
-                        object-fit: cover;
-                        border-radius: 6px 0 0 6px;
-                    }
-                    #wrapper-DCP-15766 A .nbn-inline-banner .container .sub-headline{
-                        font-size:18px;
-                        line-height:24px;
-                    }
-                    #wrapper-DCP-15766 A .nbn-inline-banner .container .header-and-sub{
-                        padding: 32px 0;
-                    }
-
-                    
-                    @media(max-width: 1023px) {
-					#wrapper-DCP-15766 A .nbn-inline-banner{
-                    	padding:0!important;
-                    }
-                    #wrapper-DCP-15766 A .nbn-inline-banner .container .image{
-                    	width:100%;
-                    }
-                    #wrapper-DCP-15766 A .nbn-inline-banner .container .image img {
-                    	    border-radius: 6px 6px 0 0;
-                            width: inherit;
-                    }
-                    #wrapper-DCP-15766 A .nbn-inline-banner .content{
-                    	padding: 0 32px!important;
-                      margin-top: -32px;
-                    }
-					#wrapper-DCP-15766 A .inline-banner-preview.nbn-inline-banner .button {
-                      padding: 0 42px 42PX!important;
-                      margin-top: -32px;
-                    }	
-                        #wrapper-DCP-15766 A .inline-banner-preview {
-                            position: relative;
-                            box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.16);
-                            border-radius: 6px;
-                            background-color: #fff;
-                            width: 100%;
-                            display: flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            padding: 32px;
-                            box-sizing: border-box;
-                            gap: 32px;
-                            min-width: 320px;
-                            max-width: unset;
-                            text-align: center;
-                            font-size: 24px;
-                            color: #333;
-                            font-family: var(--heading-desktop-h4-font-family, "VodafoneLight", sans-serif);
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .container {
-                            flex: 1;
-                            display: flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 32px;
-                            max-width: unset;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .image {
-                            width: auto;
-                            position: relative;
-                            height: 102px;
-                            object-fit: cover;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .content {
-                            align-self: stretch;
-                            display: flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 16px;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .header-and-sub {
-                            align-self: stretch;
-                            display: flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 12px;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .headline {
-                            align-self: stretch;
-                            position: relative;
-                            line-height: 30px;
-                            font-weight: 300;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .sub-headline {
-                            align-self: stretch;
-                            position: relative;
-                            font-size: 20px;
-                            line-height: 28px;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .terms {
-                            align-self: stretch;
-                            position: relative;
-                            font-size: 14px;
-                            line-height: 18px;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .button {
-                            width: 100%;
-                            display: flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: flex-end;
-                            padding: 10px;
-                            box-sizing: border-box;
-                            max-width: unset;
-                            font-size: 20px;
-                            color: #fff;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .cta {
-                            align-self: stretch;
-                            border-radius: 6px;
-                            background-color: #e60000;
-                            height: 44px;
-                            display: flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            padding: 15px 20px;
-                            box-sizing: border-box;
-                            min-width: 150px;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .inline-banner-content {
-                            align-self: stretch;
-                            height: 24px;
-                            display: flex;
-                            flex-direction: row;
-                            align-items: center;
-                            justify-content: center;
-                        }
-                        #wrapper-DCP-15766 A .inline-banner-preview .inline-banner-button {
-                            position: relative;
-                            line-height: 24px;
-                            color: #fff;
-                        }
-                    }
-                    </style>
-                    <vha-section style="background-color: #F4F4F4; padding: 30px 0 0 0;">
-                        <vha-grid>
-                            <div class="s-12 l-12">
-                                <a class="cta" href="/">
-                                    <div class="inline-banner-preview">
-                                        <div class="container">
-                                            <div class="image"><img src="/" alt="/" />
-                                            </div>
-                                            <div class="content">
-                                                <div class="header-and-sub">
-                                                    <div class="headline">Title</div>
-                                                    <div class="sub-headline">Description</div>
-                                                </div>
-                                                <!-- <div class="terms">T&C apply.</div> -->
-                                            </div>
-                                            <div class="button">
-                                                <div class="cta">
-                                                    <div class="inline-banner-content">
-                                                        <div class="inline-banner-button">Claim offer</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        </vha-grid>
-                    </vha-section>`, // HTML template to be injected
-    TEMPLATE_INJECT_TYPE: 'replace', // possible values: replace|before|prepend|after|append
-    CUSTOM_CSS: ``,
-    INIT_RETRY_INTERVAL: 500, // milliseconds for init retry
-    INIT_MAX_RETRIES: 20, // max retries for init
-    ELEMENT_EVENT_PAIRS: [
-      	''// Example of an element event pair, format 'selector:eventType'
-    ],
-    VIEWED_PRODUCTS_LOCALSTORAGE: 'viewedProducts', // localStorage variable.
-    DEVICES_LIST: [
-        {
-            'id': 'IPH_17',
-            'model': 'iPhone 17',
-            'title': 'iPhone 17 caught your eye?',
-            'description': 'Check out the latest offers on iPhone 17',
-            'url': 'https://www.vodafone.com.au/mobile/mobile-phones/apple/iphone-17',
-            'image': 'https://www.vodafone.com.au/_next/image?url=https%3A%2F%2Fwww.vodafone.com.au%2Fimages%2Fdevices%2Fapple%2Fiphone-17%2Fiphone-17-lavender-01-m.webp&w=384&q=75'
-        },
-        {
-            'id': 'IPH_17_AIR',
-            'model': 'iPhone Air',
-            'title': 'iPhone Air caught your eye?',
-            'description': 'Check out the latest offers on iPhone Air',
-            'url': 'https://www.vodafone.com.au/mobile/mobile-phones/apple/iphone-air',
-            'image': 'https://www.vodafone.com.au/_next/image?url=https%3A%2F%2Fwww.vodafone.com.au%2Fimages%2Fdevices%2Fapple%2Fiphone-air%2Fiphone-air-sky-blue-01-m.webp&w=384&q=75'
-        },
-        {
-            'id': 'IPH_17_PRO',
-            'model': 'iPhone 17 Pro',
-            'title': 'iPhone 17 Pro caught your eye?',
-            'description': 'Check out the latest offers on iPhone 17 Pro',
-            'url': 'https://www.vodafone.com.au/mobile/mobile-phones/apple/iphone-17-pro',
-            'image': 'https://www.vodafone.com.au/_next/image?url=https%3A%2F%2Fwww.vodafone.com.au%2Fimages%2Fdevices%2Fapple%2Fiphone-17-pro%2Fiphone-17-pro-cosmic-orange-01-m.webp&w=384&q=75'
-        },
-        {
-            'id': 'IPH_17_PRO_MAX',
-            'model': 'iPhone 17 Pro Max',
-            'title': 'iPhone 17 Pro Max caught your eye?',
-            'description': 'Check out the latest offers on iPhone 17 Pro Max',
-            'url': 'https://www.vodafone.com.au/mobile/mobile-phones/apple/iphone-17-pro-max',
-            'image': 'https://www.vodafone.com.au/_next/image?url=https%3A%2F%2Fwww.vodafone.com.au%2Fimages%2Fdevices%2Fapple%2Fiphone-17-pro-max%2Fiphone-17-pro-max-cosmic-orange-01-m.webp&w=384&q=75'
-        },
-		{
-            'id': 'CATNBNPLANS',
-            'model': 'nbn<sup>®</sup> Plans',
-            'title': 'Faster nbn<sup>®</sup> plans are here',
-            'description': 'Get even faster internet with our new high-speed nbn<sup>®</sup> plans. At no extra cost, boosted speeds are now available on select plans for new and existing customers with FTTP/HFC connections.',
-            'url': 'https://www.vodafone.com.au/home-internet/nbn',
-            'image': 'https://www.vodafone.com.au/images/misc/1352-vodafone-nbn-speed-boost-tile.webp'
+  CUSTOM_CSS: `
+        .${extensionId}-extension {
+            display: block;
+            padding: 48px 16px 32px;
+            background-color: #f4f4f4;
+            box-sizing: border-box;
         }
-    ]
+
+        .${extensionId}-extension .inline-banner {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+            min-height: 140px;
+            max-width: 1180px;
+            margin: auto;
+            padding: 0;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #bebebe;
+            border-radius: 16px;
+            box-sizing: border-box;
+        }
+
+        .${extensionId}-extension .inline-banner__image {
+            display: flex;
+            flex: 0 0 280px;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f3f3f3;
+            border-radius: 16px 0 0 16px;
+        }
+
+        .${extensionId}-extension .inline-banner__image-cta {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .${extensionId}-extension .inline-banner__image-link {
+            display: block;
+            width: 100%;
+            min-height: 140px;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+        }
+
+        .${extensionId}-extension .inline-banner__mobile-image {
+            display: none;
+        }
+
+        .${extensionId}-extension .inline-banner__container {
+            display: flex;
+            flex: 1 1 auto;
+            align-items: center;
+            width: 100%;
+            padding: 32px;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        .${extensionId}-extension .inline-banner__content {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            justify-content: center;
+            padding-right: 32px;
+        }
+
+        .${extensionId}-extension .inline-banner__title {
+            margin-bottom: 8px;
+            font-family: "VodafoneRegularBold", Arial, sans-serif;
+            font-size: 28px;
+            line-height: 34px;
+        }
+
+        .${extensionId}-extension .inline-banner__description {
+            margin-bottom: 8px;
+            font-family: "VodafoneRegular", Arial, sans-serif;
+            font-size: 18px;
+            font-weight: 400;
+            line-height: 24px;
+        }
+
+        .${extensionId}-extension .inline-banner__terms {
+            margin-bottom: 0;
+            font-family: "VodafoneRegular", Arial, sans-serif;
+            font-size: 12px;
+            line-height: 16px;
+        }
+
+        .${extensionId}-extension .inline-banner__cta {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .${extensionId}-extension .inline-banner__button {
+            display: flex;
+            height: 50px;
+            padding: 15px 20px;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            background: #e60000;
+            border: none;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            font-family: "VodafoneRegular", Arial, sans-serif;
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 24px;
+            text-align: center;
+            text-decoration: none;
+            white-space: nowrap;
+            min-width: 150px;
+        }
+
+        .${extensionId}-extension .inline-banner__button:hover {
+            background: #b80000;
+        }
+
+        .${extensionId}-extension .inline-banner__button:focus-visible,
+        .${extensionId}-extension .inline-banner__image-link:focus-visible {
+            outline: 3px solid #007c92;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .${extensionId}-extension {
+                min-width: 235px;
+                margin: auto;
+                padding: 32px 16px;
+            }
+
+            .${extensionId}-extension .inline-banner {
+                flex-direction: column;
+                min-height: auto;
+            }
+
+            .${extensionId}-extension .inline-banner__image {
+                position: relative;
+                flex: 0 0 180px;
+                width: 100%;
+                border-radius: 16px 16px 0 0;
+            }
+
+            .${extensionId}-extension .inline-banner__image-link {
+                min-height: 180px;
+                background-image: none !important;
+            }
+
+            .${extensionId}-extension .inline-banner__mobile-image {
+                position: absolute;
+                inset: 0;
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .${extensionId}-extension .inline-banner__container {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 24px 16px;
+            }
+
+            .${extensionId}-extension .inline-banner__content {
+                padding-right: 0;
+                text-align: center;
+            }
+
+            .${extensionId}-extension .inline-banner__title {
+                margin-bottom: 8px;
+                font-size: 20px;
+                line-height: 28px;
+            }
+
+            .${extensionId}-extension .inline-banner__description {
+                margin-bottom: 8px;
+                font-size: 16px;
+                line-height: 22px;
+            }
+
+            .${extensionId}-extension .inline-banner__terms {
+                font-size: 12px;
+                line-height: 18px;
+            }
+
+            .${extensionId}-extension .inline-banner__cta {
+                width: 100%;
+                padding-top: 16px;
+            }
+
+            .${extensionId}-extension .inline-banner__button {
+                width: 100%;
+                padding: 15px 18px;
+                font-size: 18px;
+                box-sizing: border-box;
+            }
+        }
+    `
 };
 
-const InlinebannerOBJ = {
-    applyChanges: function (el) {
-        // try {
-            //Add your logic here
-            // InlinebannerOBJ.buildCSS(); 
-            //InlinebannerOBJ.addEventListener();
+var CONTEXTUALOBJ = {
+  devices: [],
+  observer: null,
+  matchedDevice: null,
+  displayTrackedDeviceId: null,
 
-            let viewedProducts = InlinebannerOBJ.checkViewedProducts();
-            if (viewedProducts && Array.isArray(viewedProducts) && viewedProducts.length > 0) {
-                let findMatchedDevice = InlinebannerOBJ.findMatchedDevice();
-                console.log(findMatchedDevice);
-                if (findMatchedDevice) {
-                    InlinebannerOBJ.buildTemplate();
-					if(findMatchedDevice.id === 'CATNBNPLANS'){
-                        document.querySelector('#wrapper-DCP-15766 .inline-banner-preview').classList.add('nbn-inline-banner');
-                        document.querySelector('#wrapper-DCP-15766 .inline-banner-button').innerHTML = 'Find out more';
-                    }else{
-                        document.querySelector('#wrapper-DCP-15766 .inline-banner-button').innerHTML = 'Shop now';
-                    }
-                    document.querySelector('#wrapper-DCP-15766 A').href = findMatchedDevice.url;
-                    document.querySelector('#wrapper-DCP-15766 .image img').src = findMatchedDevice.image;
-                    document.querySelector('#wrapper-DCP-15766 .image img').alt = findMatchedDevice.model;
-                    document.querySelector('#wrapper-DCP-15766 .headline').innerHTML = findMatchedDevice.title;
-                    document.querySelector('#wrapper-DCP-15766 .sub-headline').innerHTML = findMatchedDevice.description;
-                    document.querySelector('#wrapper-DCP-15766 A').addEventListener('click', function () {
-                        InlinebannerOBJ.tracking('click ' + findMatchedDevice.id);
+  normalise: function (value) {
+    return String(value || '').trim().toLowerCase();
+  },
 
-                        window.optimizely = window.optimizely || [];
-                        window.optimizely.push({
-                            type: 'event',
-                            eventName: 'contextual_messaging',
-                        });
-                    });
-                    InlinebannerOBJ.tracking('display ' + findMatchedDevice.id);
-
-                }
-            }
-        // } catch (error) {
-        //     console.error('Error in applyChanges function:', error);
-        //     InlinebannerOBJ.tracking('error applyChanges');
-        // }
-    },
-    checkViewedProducts: function (key = InlinebannerCONSTANTS.VIEWED_PRODUCTS_LOCALSTORAGE) {
-        const raw = localStorage.getItem(key);
-        if (raw === null) {
-            console.log(`localStorage key "${key}" not found.`);
-            return null;
-        }
-        // Try to parse JSON
-        let parsed;
-        try {
-            parsed = JSON.parse(raw);
-        } catch (e) {
-            console.log(`localStorage["${key}"] (raw string):`, raw);
-            return raw;
-        }
-        // Display items line by line
-        if (Array.isArray(parsed)) {
-            if (parsed.length === 0) {
-                console.log('(no items)');
-            } else {
-                parsed.forEach((item, idx) => console.log(`${idx + 1}:`, item.id));
-            }
-        }
-
-        return parsed;
-    },
-
-    /**
-     * Check viewedProducts against DEVICES_LIST and return the first matching device id (string) or null.
-     * It iterates viewedProducts in order and returns the first device id that exists in DEVICES_LIST.
-     * @param {Array|null} viewedProducts - optional array of viewed product objects (from localStorage). If null the function will call checkViewedProducts().
-     * @returns {string|null}
-     */
-    findMatchedDevice: function (viewedProducts = null) {
-        const viewed = Array.isArray(viewedProducts) ? viewedProducts : InlinebannerOBJ.checkViewedProducts();
-        if (!Array.isArray(viewed) || viewed.length === 0) return null;
-
-        // Build a Map of device id -> device object for fast lookup
-        const deviceMap = new Map(InlinebannerCONSTANTS.DEVICES_LIST.map(d => [d.id, d]));
-
-        for (let i = 0; i < viewed.length; i++) {
-            const vp = viewed[i];
-            if (!vp || !vp.id) continue;
-            if (deviceMap.has(vp.id)) return deviceMap.get(vp.id); // return full device object
-        }
-
-        return null;
-    },
-    tracking: function (value) {
-        try {
-            if (typeof dataLayer !== 'undefined' && dataLayer) { // Check if dataLayer exists
-
-                dataLayer.push({
-                    'event': 'optimizely_event',
-                    'optimizely_experiment': InlinebannerCONSTANTS.EXPERIMENT_ID,
-                    'optimizely_variant': 'personalisation',
-                    'page_referrer': document.referrer, //optional
-                    'page_location': document.location.href, //optional
-                    'link_text': value,
-                    'link_url': ''
-                });
-
-            } else {
-                console.warn('dataLayer is not defined. Tracking event:', value, 'was not sent.');
-            }
-        } catch (error) {
-            console.error('Error in tracking function:', error);
-        }
-    },
-    buildCSS: function () {
-        try {
-            const styleSheet = document.createElement('style');
-            styleSheet.setAttribute('type', 'text/css');
-            styleSheet.setAttribute('id', `${InlinebannerCONSTANTS.EXPERIMENT_ID}-styles`);
-
-            // Remove any existing stylesheet with the same ID
-            const existingStyle = document.getElementById(`${InlinebannerCONSTANTS.EXPERIMENT_ID}-styles`);
-            if (existingStyle) {
-                existingStyle.remove();
-            }
-
-            // Append stylesheet to head
-            const css = InlinebannerCONSTANTS.CUSTOM_CSS;
-            styleSheet.appendChild(document.createTextNode(css));
-            document.head.appendChild(styleSheet);
-        } catch (error) {
-            console.error('Error in buildCSS function:', error); InlinebannerOBJ.tracking('error buildCSS');
-        }
-    },
-    buildTemplate: function () {
-        try {
-            let template = document.createElement('div');
-            template.innerHTML = InlinebannerCONSTANTS.TEMPLATE_HTML;
-            template.id = 'wrapper-' + InlinebannerCONSTANTS.EXPERIMENT_ID;
-
-            let mainElement = document.querySelector(InlinebannerCONSTANTS.TARGET_ELEMENT);
-
-            // Remove any existing template with the same ID
-            const existingTemplate = document.getElementById('wrapper-' + InlinebannerCONSTANTS.EXPERIMENT_ID);
-            if (existingTemplate) {
-                existingTemplate.remove();
-            }
-            switch (InlinebannerCONSTANTS.TEMPLATE_INJECT_TYPE) {
-                case 'replace':
-                    mainElement.insertAdjacentHTML('afterend', template.outerHTML);
-                    mainElement.remove(); // Remove the original element after replacing
-                    break;
-                case 'before':
-                    mainElement.insertAdjacentHTML('beforebegin', template.outerHTML);
-                    break;
-                case 'prepend':
-                    mainElement.insertBefore(template, mainElement.firstChild);
-                    break;
-                case 'after':
-                    mainElement.insertAdjacentHTML('afterend', template.outerHTML);
-                    break;
-                default:
-                    //case 'append'
-                    mainElement.appendChild(template);
-                    break;
-            }
-        } catch (error) {
-            console.error('Error in buildTemplate function:', error); InlinebannerOBJ.tracking('error buildTemplate');
-        }
-    },
-    addEventListener: function () {
-        try {
-            const elementEventPairs = InlinebannerCONSTANTS.ELEMENT_EVENT_PAIRS || [];
-            elementEventPairs.forEach(pair => {
-                const [selector, eventType] = pair.split(':');
-                const elements = document.querySelectorAll(selector);
-                if (elements.length > 0) {
-                    elements.forEach(el => {
-                        el.addEventListener(eventType, () => { InlinebannerOBJ.tracking(eventType + ' ' + el.innerText);
-                        });
-                    });
-                } else {
-                    console.warn('Element not found for selector: ' + selector);
-                }
-            });
-        } catch (error) {
-            console.error('Error in addEventListener function:', error); InlinebannerOBJ.tracking('error addEventListener');
-        }
-    },
-    waitForElement: function () {
-        try {
-            let rC = 0;
-            let int = setInterval(() => {
-                    const el = document.querySelector(InlinebannerCONSTANTS.TARGET_ELEMENT);
-
-                    if (el) {
-                        clearInterval(int);
-                        int = null; InlinebannerOBJ.applyChanges(el);
-                    } else {
-                        rC++;
-                        if (rC >= InlinebannerCONSTANTS.INIT_MAX_RETRIES) {
-                            clearInterval(int);
-                            int = null;
-                            console.error('Element not found after max retries. InlinebannerOBJ'); InlinebannerOBJ.tracking('error elementsNotFound');
-                        }
-                    }
-                }, InlinebannerCONSTANTS.INIT_RETRY_INTERVAL);
-
-        } catch (error) {
-            console.error('Error in waitForElement function:', error); InlinebannerOBJ.tracking('error waitForElement');
-        }
-    },
-    init: function () {
-        InlinebannerOBJ.waitForElement();
+  parseDevicesList: function () {
+    var rawDevices = CONTEXTUALCONSTANTS.DEVICES_LIST;
+    croWD.debug('[contextual] rawDevices:', rawDevices);
+    if (!rawDevices) {
+      croWD.debug('[contextual] devicesList is empty');
+      return [];
     }
 
+    if (Array.isArray(rawDevices)) {
+      return rawDevices;
+    }
+
+    try {
+      var parsedDevices = JSON.parse(rawDevices);
+      croWD.debug('[contextual] parsedDevices:', parsedDevices);
+      if (!Array.isArray(parsedDevices)) {
+        console.error('[contextual] devicesList is not an array:', parsedDevices);
+        return [];
+      }
+      return parsedDevices;
+    } catch (error) {
+      console.error('[contextual] Failed to parse devicesList:', error, rawDevices);
+      return [];
+    }
+  },
+
+  getViewedProducts: function () {
+    var rawViewedProducts;
+
+    try {
+      rawViewedProducts = localStorage.getItem(CONTEXTUALCONSTANTS.STORAGE_KEY);
+    } catch (error) {
+      console.error('[contextual] Unable to access localStorage:', error);
+      return [];
+    }
+
+    if (!rawViewedProducts) {
+      croWD.debug('[contextual] viewedProducts does not exist');
+      return [];
+    }
+
+    try {
+      var viewedProducts = JSON.parse(rawViewedProducts);
+
+      if (Array.isArray(viewedProducts)) {
+        return viewedProducts;
+      }
+
+      if (viewedProducts && Array.isArray(viewedProducts.products)) {
+        return viewedProducts.products;
+      }
+
+      if (viewedProducts && Array.isArray(viewedProducts.viewedProducts)) {
+        return viewedProducts.viewedProducts;
+      }
+
+      croWD.debug('[contextual] viewedProducts is not an array:', viewedProducts);
+      return [];
+    } catch (error) {
+      console.error('[contextual] Failed to parse viewedProducts:', error, rawViewedProducts);
+      return [];
+    }
+  },
+
+  getViewedProductId: function (product) {
+    if (typeof product === 'string' || typeof product === 'number') {
+      return String(product);
+    }
+
+    if (!product || typeof product !== 'object') {
+      return '';
+    }
+    return (
+      product.id ||
+      product.productId ||
+      product.productID ||
+      product.deviceId ||
+      product.deviceID ||
+      product.sku ||
+      product.code ||
+      product.productCode ||
+      ''
+    );
+  },
+
+  getMatchingDevice: function () {
+    var viewedProducts = CONTEXTUALOBJ.getViewedProducts();
+
+    croWD.debug('[contextual] viewedProducts:', viewedProducts);
+
+    if (!Array.isArray(viewedProducts) || viewedProducts.length === 0) {
+      croWD.debug('[contextual] viewedProducts is empty. No banner.');
+      return null;
+    }
+
+    var viewedProductIds = viewedProducts
+      .map(function (product) {
+        return CONTEXTUALOBJ.normalise(CONTEXTUALOBJ.getViewedProductId(product));
+      })
+      .filter(function (productId) {
+        return Boolean(productId);
+      });
+
+    croWD.debug('[contextual] viewed product IDs:', viewedProductIds);
+
+    if (!viewedProductIds.length) {
+      croWD.debug('[contextual] No valid viewed product IDs found.');
+      return null;
+    }
+
+    var mostRecentViewedId = viewedProductIds[0];
+    croWD.debug('[contextual] Most recent viewed product ID:', mostRecentViewedId);
+
+    var matchedDevice = CONTEXTUALOBJ.devices.find(function (configuredDevice) {
+      if (!configuredDevice || !configuredDevice.id) {
+        return false;
+      }
+
+      return CONTEXTUALOBJ.normalise(configuredDevice.id) === mostRecentViewedId;
+    });
+
+    if (!matchedDevice) {
+      croWD.debug('[contextual] Most recent viewed product was not found in configured devices. Falling back to first matching device.');
+
+      matchedDevice = CONTEXTUALOBJ.devices.find(function (configuredDevice) {
+        if (!configuredDevice || !configuredDevice.id) {
+          return false;
+        }
+
+        var configuredDeviceId = CONTEXTUALOBJ.normalise(configuredDevice.id);
+        return viewedProductIds.indexOf(configuredDeviceId) !== -1;
+      });
+    }
+
+    if (!matchedDevice) {
+      croWD.debug('[contextual] No configured device matched viewedProducts');
+
+      croWD.debug('[contextual] Configured device IDs:', CONTEXTUALOBJ.devices.map(function (device) {
+        return device.id;
+      }));
+
+      return null;
+    }
+
+    croWD.debug('[contextual] Matched device:', matchedDevice);
+
+    return matchedDevice;
+  },
+
+  buildCSS: function () {
+    var styleId = CONTEXTUALCONSTANTS.EXPERIMENT_ID + '-style';
+
+    if (document.getElementById(styleId)) {
+      return;
+    }
+
+    var style = document.createElement('style');
+
+    style.id = styleId;
+    style.type = 'text/css';
+
+
+    var nonceElement = document.querySelector('style[nonce], script[nonce]');
+
+    if (nonceElement) {
+      var nonce = nonceElement.nonce || nonceElement.getAttribute('nonce');
+      if (nonce) {
+        style.setAttribute('nonce', nonce);
+      }
+    }
+
+    style.textContent = CONTEXTUALCONSTANTS.CUSTOM_CSS;
+    document.head.appendChild(style);
+    croWD.debug('[contextual] CSS added');
+  },
+  buildTemplate: function (device) {
+    var banner = document.createElement('section');
+
+    banner.id = CONTEXTUALCONSTANTS.BANNER_ID;
+    banner.className = CONTEXTUALCONSTANTS.EXPERIMENT_ID + '-extension';
+
+    banner.innerHTML = `
+      <div class="inline-banner">
+        <div class="inline-banner__image">
+          <div class="inline-banner__image-cta">
+            <a
+              class="inline-banner__image-link"
+              href="${device.cta_link || '#'}"
+              aria-label="${device.title || 'View offer'}"
+              style="background-image: url('${device.image || ''}')"
+            ></a>
+            <img
+              class="inline-banner__mobile-image"
+              src="${device.image_mobile || ''}"
+              alt="${device.title || ''}"
+            />
+          </div>
+        </div>
+
+        <div class="inline-banner__container">
+          <div class="inline-banner__content">
+            <div class="inline-banner__title">
+              ${device.title || ''}
+            </div>
+
+            <div class="inline-banner__description">
+              ${device.description || ''}
+            </div>
+
+            <div class="inline-banner__terms">
+              ${device.tandc || ''}
+            </div>
+          </div>
+
+          <div class="inline-banner__cta">
+            <a
+              class="inline-banner__button"
+              href="${device.cta_link || '#'}"
+              aria-label="${device.cta_text || 'Shop now'}"
+            >
+              ${device.cta_text || 'Shop now'}
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    var imageLink = banner.querySelector('.inline-banner__image-link');
+    var ctaButton = banner.querySelector('.inline-banner__button');
+
+    if (imageLink) {
+      imageLink.addEventListener('click', function () {
+        CONTEXTUALOBJ.tracking('click image ' + device.id);
+        CONTEXTUALOBJ.pushPromotionDataLayer('select_promotion', device, 'image');
+      });
+    }
+
+    if (ctaButton) {
+      ctaButton.addEventListener('click', function () {
+        CONTEXTUALOBJ.tracking('click cta ' + device.id);
+        CONTEXTUALOBJ.pushPromotionDataLayer('select_promotion', device, 'cta');
+      });
+    }
+
+    return banner;
+  },
+
+  injectBanner: function (device) {
+    var existingBanner = document.getElementById(CONTEXTUALCONSTANTS.BANNER_ID);
+
+    if (existingBanner) {
+      existingBanner.replaceWith(CONTEXTUALOBJ.buildTemplate(device));
+      croWD.debug('[contextual] Existing banner replaced:', device.id);
+      return true;
+    }
+
+    var targetElement = document.querySelector(CONTEXTUALCONSTANTS.TARGET_SELECTOR);
+
+    if (!targetElement) {
+      croWD.debug('[contextual] Target not available yet:', CONTEXTUALCONSTANTS.TARGET_SELECTOR);
+      return false;
+    }
+
+    var banner = CONTEXTUALOBJ.buildTemplate(device);
+    targetElement.replaceWith(banner);
+
+    croWD.debug('[contextual] Replaced previously viewed component:', device.id);
+
+    if (
+      CONTEXTUALOBJ.displayTrackedDeviceId !== device.id) {
+      CONTEXTUALOBJ.displayTrackedDeviceId = device.id;
+
+      CONTEXTUALOBJ.tracking('display ' + device.id);
+      CONTEXTUALOBJ.pushPromotionDataLayer('view_promotion', device, 'display');
+    }
+
+    return true;
+  },
+
+  render: function () {
+    croWD.debug('[contextual] render() called');
+
+    var targetElement = document.querySelector(CONTEXTUALCONSTANTS.TARGET_SELECTOR);
+    if (!targetElement) {
+      croWD.debug('[contextual] Target not present yet. Skipping render.');
+      return;
+    }
+
+    var matchedDevice = CONTEXTUALOBJ.getMatchingDevice();
+    if (!matchedDevice) {
+      return;
+    }
+
+    CONTEXTUALOBJ.matchedDevice = matchedDevice;
+
+    CONTEXTUALOBJ.buildCSS();
+
+    CONTEXTUALOBJ.injectBanner(matchedDevice);
+  },
+
+  pushPromotionDataLayer: function (eventName, device, elementType) {
+    try {
+      if (typeof window === 'undefined') {
+        return;
+      }
+
+      if (!window.dataLayer) {
+        window.dataLayer = [];
+      }
+
+      var promotionId = device && device.id ? device.id : (CONTEXTUALCONSTANTS.EXPERIMENT_ID || 'DCP18198contextual');
+
+      window.dataLayer.push({
+        event: eventName,
+        event_params: {
+          promotion_name: 'Apple-NPI',
+          promotion_id: promotionId,
+          logged_in: false,
+          creative_slot: 'contextual-messaging'
+        }
+      });
+
+      croWD.debug('[contextual] dataLayer push:', {
+        event: eventName,
+        promotionName: 'Apple-NPI',
+        promotionId: promotionId,
+        elementType: elementType,
+        creative_slot: 'contextual-messaging'
+      });
+    } catch (error) {
+      console.error('[contextual] dataLayer push error:', error);
+    }
+  },
+
+  tracking: function (value) {
+    try {
+      if (typeof croWD !== 'undefined' && croWD.utils && typeof croWD.utils.launchTracking === 'function') {
+        croWD.utils.launchTracking(CONTEXTUALCONSTANTS.EXPERIMENT_ID, value, 'personalisation', '');
+
+        return;
+      }
+
+      croWD.debug('[contextual] Tracking unavailable:', value);
+    } catch (error) {
+      console.error('[contextual] Tracking error:', error);
+    }
+  },
+
+  init: function () {
+    CONTEXTUALOBJ.devices = CONTEXTUALOBJ.parseDevicesList();
+
+    croWD.debug('[contextual] Initialising:',
+      {
+        experimentId: CONTEXTUALCONSTANTS.EXPERIMENT_ID,
+        subscriber: CONTEXTUALCONSTANTS.TRIGGER_NAME,
+        storageKey: CONTEXTUALCONSTANTS.STORAGE_KEY,
+        targetSelector: CONTEXTUALCONSTANTS.TARGET_SELECTOR,
+        configuredDevices: CONTEXTUALOBJ.devices
+      }
+    );
+
+    if (!CONTEXTUALOBJ.devices.length) {
+      croWD.debug('[contextual] No valid configured devices');
+
+      return;
+    }
+
+    CONTEXTUALOBJ.render();
+
+    if (CONTEXTUALCONSTANTS.TRIGGER_NAME) {
+      croWD.hotbed.listen(CONTEXTUALCONSTANTS.TRIGGER_NAME, function (
+        observable,
+        eventType,
+        data
+      ) {
+        croWD.debug(
+          '[contextual] Subscriber event received:',
+          {
+            subscriber:
+              CONTEXTUALCONSTANTS.TRIGGER_NAME,
+
+            observable: observable,
+            eventType: eventType,
+            data: data
+          }
+        );
+
+        CONTEXTUALOBJ.render();
+      }
+      );
+
+      croWD.debug('[contextual] Listener registered:', CONTEXTUALCONSTANTS.TRIGGER_NAME);
+    } else {
+      croWD.debug('[contextual] No subscriber configured');
+    }
+  },
+
+  destroy: function () {
+    if (CONTEXTUALOBJ.observer) {
+      CONTEXTUALOBJ.observer.disconnect();
+
+      CONTEXTUALOBJ.observer = null;
+    }
+  }
 };
 
-InlinebannerOBJ.init();
+window.CONTEXTUALOBJ = CONTEXTUALOBJ;
 
-// Expose to global scope so inline `onClick` attributes can call InlinebannerOBJ methods
-window.InlinebannerOBJ = InlinebannerOBJ;
+var crowdMaxCallCounter = 15;
+var crowdFinderCall = setInterval(
+  function () {
+    crowdMaxCallCounter--;
+
+    if (typeof croWD !== 'undefined' && croWD.hotbed && typeof croWD.hotbed.listen === 'function') {
+      clearInterval(crowdFinderCall);
+      croWD.debug('[contextual] croWD found');
+      CONTEXTUALOBJ.init();
+      if (typeof croWD.cmdr === 'function') {
+        croWD.cmdr(
+          CONTEXTUALCONSTANTS.EXPERIMENT_ID,
+          'inject'
+        );
+        croWD.debug('[contextual] Inject command sent:', CONTEXTUALCONSTANTS.EXPERIMENT_ID);
+      }
+      return;
+    }
+
+    if (crowdMaxCallCounter <= 0) {
+      clearInterval(crowdFinderCall);
+
+      croWD.debug('[contextual] Finder stopped: maximum retries reached');
+    }
+  },
+  50
+);

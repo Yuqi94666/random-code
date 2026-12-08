@@ -8,9 +8,9 @@ var DCP17582PhoneConfig = {
 		{
 			name: 'Samsung Galaxy S26 Ultra', href: 'https://www.vodafone.com.au/mobile/mobile-phones/samsung/samsung-galaxy-s26-ultra', cta: 'Shop now',
 			image: 'https://www.vodafone.com.au/images/devices/samsung/samsung-galaxy-s26-ultra/samsung-galaxy-s26-ultra-cobalt-violet-01-m.webp', brand: 'Samsung',
-			recurringCharge: 45.81, wasPrice: 0,
-			footerImage: '',
-			footerText: ''
+			recurringCharge: 27.06, wasPrice: 45.81, minCost:1376.88,
+			footerImage: 'https://www.vodafone.com.au/images/icons/dollar-sign.svg',
+			footerText: 'Save $700 - $900 based on your chosen plan'
 		},
 		{
 			name: 'iPhone 18 Pro Max', href: 'https://www.vodafone.com.au/mobile/mobile-phones/apple/iphone-18-pro-max', cta: 'Shop now',
@@ -22,16 +22,16 @@ var DCP17582PhoneConfig = {
 		{
 			name: 'iPhone Air', href: 'https://www.vodafone.com.au/mobile/mobile-phones/apple/iphone-air', cta: 'Shop now',
 			image: 'https://www.vodafone.com.au/images/devices/apple/iphone-air/iphone-air-sky-blue-01-l.webp', brand: 'Apple',
-			recurringCharge: 18.72, wasPrice: 39.56,
+			recurringCharge: 16.64, wasPrice: 39.56,
 			footerImage: 'https://www.vodafone.com.au/images/icons/dollar-sign.svg',
 			footerText: 'Save on this phone\'s RRP +1 more offer'
 		},
 		{
 			name: 'Google Pixel 11 Pro XL', href: 'https://www.vodafone.com.au/mobile/mobile-phones/google/google-pixel-11-pro-xl', cta: 'Shop now',
-			image: 'https://www.vodafone.com.au/images/devices/google/google-pixel-11-pro-xl/google-pixel-11-pro-xl-canyon-01-l.webp', brand: 'Google',
-			recurringCharge: 24.97, wasPrice: 43.72,
+			image: 'https://www.vodafone.com.au/images/merch/events/black-friday-2026/google-pixel-11-pro-xl-canyon-gwp-m.webp', brand: 'Google',
+			recurringCharge: 43.72, wasPrice: 0,
 			footerImage: 'https://www.vodafone.com.au/images/icons/all-rewards.svg',
-			footerText: 'Bonus Google AI Pro for 6-months + 1 more offer'
+			footerText: 'Bonus Google Pixel 11 256GB Obsidian + 1 more offer'
 		},
 
 	],
@@ -65,7 +65,7 @@ var DCP17582PlanData = {
 	prepaid: [
 		{
 			title: '',
-			href: 'https://www.vodafone.com.au/prepaid/plans/35-plus',
+			href: 'https://www.vodafone.com.au/prepaid/plans',
 			image: 'https://www.vodafone.com.au/images/merch/events/black-friday-2026/1478-bf-prepaid-35-tile.webp',
 			imageAlt: 'Get our $35 Auto Recharge Only SIM for $12. Plus bonus data.',
 			onlineExclusive: "Online only",
@@ -105,7 +105,7 @@ var DCP17582PlanData = {
 // 2. build poplular offers template dynamically
 var DCP17582Templates = {
 	generateDeviceCard: function (d) {
-		let minCost = (d.recurringCharge * 48).toFixed(2);
+		let minCost = d.minCost ? d.minCost : (d.recurringCharge * 48).toFixed(2);
 		return `
             <a class="deviceCard itemCard" title="${d.deviceName}" href="${d.href}" aria-hidden="false">
             <div class="device-item">
@@ -123,6 +123,17 @@ var DCP17582Templates = {
 					${d.wasPrice ? `<span class="device-was-price">$${d.wasPrice}</span>` : ''}
 					<span class="mth">per month</span>
                     </p>
+					${d.minCost != null ? `
+					<div class="extra-save-container">
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 192 192" class="[&amp;_path]:fill-feedback-success">
+							<rect width="192" height="192" fill="none"></rect>
+							<path
+								d="M95.75,16.25C51.637,16.25,15.75,52.138,15.75,96.25s35.888,80,80,80,80-35.888,80-80S139.862,16.25,95.75,16.25ZM144.448,66.097l-65.665,65.665-30.756-30.756c-1.562-1.562-1.562-4.095,0-5.656,1.562-1.562,4.095-1.562,5.657,0l25.099,25.098,60.008-60.007c1.563-1.562,4.095-1.562,5.657,0s1.562,4.095,0,5.656Z"
+								fill="rgb(0, 138, 0)"></path>
+						</svg>
+						<span class="text-caption font-normal text-feedback-success">Save up to $900 with a Large Plan</span>
+					</div>
+					` : ''}
                     <p class="device-mincost">Min cost $${minCost} over 48 months. Plan cost additional.</p>
                     <div class="primaryBtn">${d.cta ? d.cta : `Shop now`}</div>
                 </div>
@@ -181,7 +192,7 @@ var DCP17582Fn = {
 	aid: 'DCP-17582',
 	config: {
 		checkingKey: '',
-		targetPaths: ['/', '/agents/DCP-17582/', '/cro-demo',],
+		targetPaths: ['/', '/agents/DCP-17582/', '/cro-demo','/existing-customer'],
 		DCP17582TABHTML: `
     <div id="DCP17582Wrapper">
         <h2 id="DCP17582WrapperHeading">Popular offers for you</h2>
@@ -361,10 +372,10 @@ var DCP17582Fn = {
       /* ── Plan cards ── */
       .planCardContainer { max-width: 1180px; margin: auto; }
       .planCardContainer .planCard { text-decoration: none; margin: 0 10px; display: flex; flex-direction: column; gap: 8px;}
-      .planCardContainer .planCard .plan-item { border-radius: 12px; box-shadow: rgba(0,0,0,0.16) 0px 2px 8px 0px; overflow: hidden; background-color:#E60000;}
+      .planCardContainer .planCard .plan-item { border-radius: 20px; box-shadow: rgba(0,0,0,0.16) 0px 2px 8px 0px; overflow: hidden; background-color:#E60000;}
       .planCardContainer .planCard .plan-item img {
         width: 100%; width: -moz-available; width: -webkit-fill-available; width: stretch;
-        border-radius: 12px;
+        border-radius: 20px;
       }
       .planCardContainer .planCard .plan-item .plan-text { padding: 24px 30px; color: #fff; display: flex; flex-direction: column; position: relative; flex-grow: 1;}
       .planCardContainer .planCard .plan-item .plan-text .plan-heading { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; font-family: VodafoneRegularBold, Arial, sans-serif !important; }
@@ -438,7 +449,7 @@ var DCP17582Fn = {
 	},
 
 	init: function (s) {
-		console.log('###### DCP17582Fn init ######', s);
+		//console.log('###### DCP17582Fn init ######', s);
 		if (DCP17582Fn.config.targetPaths.includes(window.location.pathname) && $('#DCP17582Wrapper').length === 0) {
 			$('<style>' + DCP17582Fn.config.DCP17582CSS + '</style>').appendTo('head');
 			$('vha-popular-products').before(DCP17582Fn.config.DCP17582TABHTML);
@@ -467,7 +478,7 @@ var DCP17582Fn = {
 	fetchDevices: function () {
 		let disableDeviceApi = true;
 		if (disableDeviceApi) {
-        console.log('[DCP17582] API disabled - using config fallback');
+        //console.log('[DCP17582] API disabled - using config fallback');
         return Promise.resolve(
             DCP17582Fn.buildAllCohorts(null, true)
         );
@@ -488,7 +499,7 @@ var DCP17582Fn = {
 				}
 
 				apiDevices.forEach(function (d) { apiMap[DCP17582Fn.normName(d.name)] = d; });
-				console.log('[DCP17582] API map:', apiMap);
+				//console.log('[DCP17582] API map:', apiMap);
 				return DCP17582Fn.buildAllCohorts(apiMap, false);
 			})
 			.catch(function (err) {
@@ -510,7 +521,7 @@ var DCP17582Fn = {
 
 			// Global fallback (API failed completely)
 			if (useFallback) {
-				console.log('[DCP17582] GLOBAL FALLBACK push:', cfg.name);
+				//console.log('[DCP17582] GLOBAL FALLBACK push:', cfg.name);
 				acc.push({
 					deviceName: cfg.name,
 					brand: cfg.brand,
@@ -520,7 +531,8 @@ var DCP17582Fn = {
 					href: cfg.href,
 					cta: cfg.cta || null,
 					footerImage: cfg.footerImage || null,
-					footerText: cfg.footerText || null
+					footerText: cfg.footerText || null,
+					minCost: cfg.minCost
 				});
 				return acc;
 			}
@@ -531,7 +543,7 @@ var DCP17582Fn = {
 
 			// ✅ Per-device fallback if API is missing this specific phone
 			if (!api) {
-				console.log('[DCP17582] PER-DEVICE FALLBACK (missing in API):', cfg.name, 'key=', key);
+				//console.log('[DCP17582] PER-DEVICE FALLBACK (missing in API):', cfg.name, 'key=', key);
 				acc.push({
 					deviceName: cfg.name,
 					brand: cfg.brand,
@@ -541,16 +553,17 @@ var DCP17582Fn = {
 					href: cfg.href,
 					cta: cfg.cta || null,
 					footerImage: cfg.footerImage || null,
-					footerText: cfg.footerText || null
+					footerText: cfg.footerText || null,
+					minCost: cfg.minCost
 				});
 				return acc;
 			}
 
 			// Normal API build
-			console.log('[DCP17582] Building device from API for:', cfg);
+			//console.log('[DCP17582] Building device from API for:', cfg);
 			var recurring = api.discountedRecurringCharge || api.recurringCharge || 0;
 			var was = api.discountedRecurringCharge ? api.recurringCharge : null;
-			console.log('[DCP17582] Building device from API:', api);
+			//console.log('[DCP17582] Building device from API:', api);
 			var built = {
 				deviceName: api.name,
 				brand: api.manufacturer || '',
@@ -560,7 +573,8 @@ var DCP17582Fn = {
 				href: cfg.href,
 				cta: cfg.cta || null,
 				footerImage: api.promotions && api.promotions[0] ? api.promotions[0].iconUrl : null,
-				footerText: api.promotions && api.promotions[0] ? api.promotions[0].title : null
+				footerText: api.promotions && api.promotions[0] ? api.promotions[0].title : null,
+				minCost: cfg.minCost
 			};
 
 			//console.log('[DCP17582] API match OK:', cfg.name, '->', built.deviceName);

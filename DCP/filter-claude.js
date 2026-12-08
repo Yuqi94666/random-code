@@ -16,63 +16,31 @@ const DCP15834CONSTANTS = {
     MUTATION_DEBOUNCE: 500,
 
     TEMPLATE_HTML: `
-<section class="filter-section" id="dcp15834-filter-section">
-    <div class="s-12 l-12">
-        <div id="wrapper-DCP15834-Prepaid-filter">
-            <div id="DCP15834-Prepaid-filterHolder">
-                <div class="title">Choose a plan that suits you</div>
+<section class=“filter-section” id=“dcp15834-filter-section”>
+    <div class=“s-12 l-12”>
+        <div id=“wrapper-DCP15834-Prepaid-filter”>
+            <div id=“DCP15834-Prepaid-filterHolder”>
+                <div class=“title”>Choose a plan that suits you</div>
                 <p>And explore our best value plans (top 3 plans with lowest cost per GB) and special offers</p>
-                <div id="deviceSelector" role="group">
+                <div id=“deviceSelector” role=“group”>
                     <span>
-                        <input id="expiry7" type="checkbox" name="deviceSelector" value="7 day expiry">
-                        <label for="expiry7">7 day plan</label>
-						<span>
-							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
-								role="presentation">
-								<g stroke-width="2" fill="none" fill-rule="evenodd">
-									<path d="M0 0h24v24H0z"></path>
-									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
-								</g>
-							</svg></span>
+                        <input id=“expiry7” type=“checkbox” name=“deviceSelector” value=“7 day expiry”>
+                        <label for=“expiry7”>7 day plan</label>
                     </span>
                     <span>
-                        <input id="expiry28" type="checkbox" name="deviceSelector" value="28 day expiry">
-                        <label for="expiry28">28 day plan</label>
-						<span>
-							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
-								role="presentation">
-								<g stroke-width="2" fill="none" fill-rule="evenodd">
-									<path d="M0 0h24v24H0z"></path>
-									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
-								</g>
-							</svg></span>
+                        <input id=“expiry28" type=“checkbox” name=“deviceSelector” value=“28 day expiry”>
+                        <label for=“expiry28">28 day plan</label>
                     </span>
                     <span>
-                        <input id="expiry185" type="checkbox" name="deviceSelector" value="185 day expiry">
-                        <label for="expiry185">6 month plan</label>
-						<span>
-							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
-								role="presentation">
-								<g stroke-width="2" fill="none" fill-rule="evenodd">
-									<path d="M0 0h24v24H0z"></path>
-									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
-								</g>
-							</svg></span>
+                        <input id=“expiry185” type=“checkbox” name=“deviceSelector” value=“185 day expiry”>
+                        <label for=“expiry185”>6 month plan</label>
                     </span>
                     <span>
-                        <input id="expiry365" type="checkbox" name="deviceSelector" value="365 day expiry">
-                        <label for="expiry365">12 month plan</label>
-						<span>
-							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
-								role="presentation">
-								<g stroke-width="2" fill="none" fill-rule="evenodd">
-									<path d="M0 0h24v24H0z"></path>
-									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
-								</g>
-							</svg></span>
+                        <input id=“expiry365" type=“checkbox” name=“deviceSelector” value=“365 day expiry”>
+                        <label for=“expiry365">12 month plan</label>
                     </span>
                 </div>
-                <div class="counter">Showing <span class="visible"></span> of <span class="total"></span> results</div>
+                <div class=“counter”>Showing <span class=“visible”></span> of <span class=“total”></span> results</div>
             </div>
         </div>
     </div>
@@ -89,11 +57,7 @@ const DCP15834CONSTANTS = {
         #DCP15834-Prepaid-filterHolder span label{display:inline-flex;padding:6px 12px 6px 20px;border-radius:20px;background:#fff;cursor:pointer;margin:4px 0;}
         #DCP15834-Prepaid-filterHolder span input:checked+label{background:#e60000;color:#fff;}
         .visible{font-weight:bold;}
-        [data-dcp-hidden="1"]{display:none !important;}
-		#DCP15834-Prepaid-filterHolder span label span { display: none; margin: 4px 0 0 8px; }
-        #DCP15834-Prepaid-filterHolder span label span svg { display: block; height: 16px; width: 16px; }
-        #DCP15834-Prepaid-filterHolder span input:checked + label { background-color: #e60000; color: #fff; }
-        #DCP15834-Prepaid-filterHolder span input:checked + label span { display: block; }
+        [data-dcp-hidden=“1"]{display:none !important;}
     `
 };
 
@@ -127,9 +91,7 @@ const DCP15834OBJ = {
     buildCSS: function () {
         const id = `${DCP15834CONSTANTS.EXPERIMENT_ID}-styles`;
         if (document.getElementById(id)) return;
-		const mainElement = document.querySelector(DCP15834CONSTANTS.TARGET_ELEMENT);
         const style = document.createElement('style');
-        mainElement.insertAdjacentHTML('beforebegin', DCP15834CONSTANTS.TEMPLATE_HTML);
         style.id = id;
         style.textContent = DCP15834CONSTANTS.CUSTOM_CSS;
         document.head.appendChild(style);
@@ -139,7 +101,6 @@ const DCP15834OBJ = {
     buildTemplate: function () {
         if (document.getElementById('dcp15834-filter-section')) return;
         const mainElement = document.querySelector(DCP15834CONSTANTS.TARGET_ELEMENT);
-		console.log("[DCP15834] mainElement:",mainElement);
         if (!mainElement) {
             console.error('Could not find main plan list container');
             return;
@@ -277,7 +238,6 @@ const DCP15834OBJ = {
 
         // 先让 slick 回到第一页（slick 自己会把 transform 设成 0），避免位置错乱
         if (resetPosition && !mobile && this.getPos() > 0) {
-			console.log('[dcp] resetPosition triggered,active filters:', activeFilters, 'current pos:', this.getPos());
             const carousel = this.getCarousel();
             const firstDot = carousel && carousel.querySelector('.slick-dots li:first-child button');
             if (firstDot) firstDot.click();
@@ -286,10 +246,7 @@ const DCP15834OBJ = {
         // 1. 隐藏没选中的 plan（不删节点，取消 filter 时直接恢复）
         this.getContainers().forEach(container => {
             const plan = container.querySelector(DCP15834CONSTANTS.PLAN_CARD_SELECTOR);
-			console.log('[dcp] checking plan:', plan);
-            const shouldShow = this.shouldShowPlan(plan, activeFilters);
-			console.log('[dcp] should show plan:', shouldShow);
-            this.setHidden(container, !shouldShow);
+            this.setHidden(container, !this.shouldShowPlan(plan, activeFilters));
         });
 
         this.updateCounter();
@@ -310,8 +267,8 @@ const DCP15834OBJ = {
 
         // 1. 重新编号可见的 slide
         visibleSlides.forEach((slide, index) => {
-            if (slide.getAttribute('data-slick-index') !== String(index)) {
-                slide.setAttribute('data-slick-index', index);
+            if (slide.getAttribute(‘data-slick-index’) !== String(index)) {
+                slide.setAttribute(‘data-slick-index’, index);
             }
         });
 
@@ -321,35 +278,56 @@ const DCP15834OBJ = {
             this.slideWidth = current / total;
         }
         const width = this.slideWidth * visible;
-        track.style.setProperty('width', `${width}px`, 'important');
+        track.style.setProperty(‘width’, `${width}px`, ‘important’);
         this.appliedWidth = width;
 
-        // 3. grid 列数
-        track.style.setProperty('grid-template-columns', `repeat(${visible}, 1fr)`, 'important');
+        // 3. grid：强制只有一行，按列往右排，多出来的元素也不会换行
+        track.style.setProperty(‘grid-template-columns’, `repeat(${visible}, 1fr)`, ‘important’);
+        track.style.setProperty(‘grid-template-rows’, ‘auto’, ‘important’);
+        track.style.setProperty(‘grid-auto-flow’, ‘column’, ‘important’);
+        track.style.setProperty(‘grid-auto-columns’, ‘1fr’, ‘important’);
+
+        // 3.1 选中 filter 时隐藏 cloned slide，否则它们会占 grid 的格子，把真正的卡片挤到第二行
+        const filtering = this.currentFilters.length > 0;
+        track.querySelectorAll(‘.slick-cloned’).forEach(clone => this.setHidden(clone, filtering));
 
         // 4. 一屏显示几张
-        const list = carousel.querySelector('.slick-list');
+        const list = carousel.querySelector(‘.slick-list’);
         this.slidesToShow = list
             ? Math.max(1, Math.round(list.getBoundingClientRect().width / this.slideWidth))
             : 1;
 
+        // 4.1 不够一屏时固定从最左边开始；够一屏时交还给 slick 控制位置
+        if (visible <= this.slidesToShow) {
+            track.style.setProperty(‘transform’, ‘translate3d(0px, 0px, 0px)’, ‘important’);
+            track.style.setProperty(‘left’, ‘0px’, ‘important’);
+            track.style.setProperty(‘margin-left’, ‘0px’, ‘important’);
+        } else {
+            if (track.style.getPropertyPriority(‘transform’) === ‘important’) {
+                track.style.removeProperty(‘transform’);
+                track.style.transform = ‘translate3d(0px, 0px, 0px)’;
+            }
+            track.style.removeProperty(‘left’);
+            track.style.removeProperty(‘margin-left’);
+        }
+
         // 5. dots：只保留 (可见数 - 一屏数 + 1) 个，从末尾开始隐藏，始终保留第一个，并重新编号
-        const dots = [...carousel.querySelectorAll('.slick-dots li')];
+        const dots = [...carousel.querySelectorAll(‘.slick-dots li’)];
         const keep = Math.max(1, Math.min(dots.length, visible - this.slidesToShow + 1));
         dots.forEach((dot, index) => {
             this.setHidden(dot, index >= keep);
-            dot.setAttribute('data-index', index);
-            const button = dot.querySelector('button');
+            dot.setAttribute(‘data-index’, index);
+            const button = dot.querySelector(‘button’);
             if (button) {
-                button.setAttribute('data-index', index);
-                button.setAttribute('aria-label', `${index + 1} of ${keep}`);
+                button.setAttribute(‘data-index’, index);
+                button.setAttribute(‘aria-label’, `${index + 1} of ${keep}`);
             }
         });
 
         // 6. 不够一屏时，箭头和 dots 全部隐藏
         const hideControls = visible <= this.slidesToShow;
-        carousel.querySelectorAll('.slick-prev, .slick-next, .slick-dots').forEach(el => {
-            el.style.display = hideControls ? 'none' : '';
+        carousel.querySelectorAll(‘.slick-prev, .slick-next, .slick-dots’).forEach(el => {
+            el.style.display = hideControls ? ‘none’ : ‘’;
         });
 
         setTimeout(() => this.updateArrows(), 60);
@@ -360,10 +338,10 @@ const DCP15834OBJ = {
         if (!carousel) return;
         const max = Math.max(0, this.getVisibleCount() - this.slidesToShow);
         const pos = this.getPos();
-        const prev = carousel.querySelector('.slick-prev');
-        const next = carousel.querySelector('.slick-next');
-        if (prev) prev.classList.toggle('slick-disabled', pos <= 0);
-        if (next) next.classList.toggle('slick-disabled', pos >= max);
+        const prev = carousel.querySelector(‘.slick-prev’);
+        const next = carousel.querySelector(‘.slick-next’);
+        if (prev) prev.classList.toggle(‘slick-disabled’, pos <= 0);
+        if (next) next.classList.toggle(‘slick-disabled’, pos >= max);
     },
 
     // ==================== COUNTER ====================
@@ -376,8 +354,8 @@ const DCP15834OBJ = {
             // 值没变就不写，避免触发 MutationObserver 循环
             if (el && el.textContent !== String(value)) el.textContent = value;
         };
-        set('.visible', visible);
-        set('.total', all.length);
+        set(‘.visible’, visible);
+        set(‘.total’, all.length);
     },
 
     // ==================== RE-RENDER GUARD ====================
@@ -414,18 +392,18 @@ const DCP15834OBJ = {
     // ==================== TRACKING ====================
     tracking: function (value) {
         try {
-            if (typeof dataLayer !== 'undefined' && dataLayer) {
+            if (typeof dataLayer !== ‘undefined’ && dataLayer) {
                 croWD.utils.launchTracking(
                     DCP15834CONSTANTS.EXPERIMENT_ID,
                     value,
                     DCP15834CONSTANTS.EXPERIMENT_VARIANT,
-                    ''
+                    ‘’
                 );
             } else {
-                console.warn('dataLayer is not defined. Tracking event:', value, 'was not sent.');
+                console.warn(‘dataLayer is not defined. Tracking event:’, value, ‘was not sent.’);
             }
         } catch (error) {
-            console.error('Error in tracking function:', error);
+            console.error(‘Error in tracking function:’, error);
         }
     },
 
@@ -442,7 +420,7 @@ const DCP15834OBJ = {
                 this.applyChanges();
             } else if (++retryCount > maxRetries) {
                 clearInterval(interval);
-                console.error('Could not find plans container after max retries');
+                console.error(‘Could not find plans container after max retries’);
             }
         }, 300);
     }
