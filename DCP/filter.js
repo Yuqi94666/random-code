@@ -2,8 +2,8 @@ const DCP18599CONSTANTS = {
     EXPERIMENT_ID: 'DCP-18599',
     EXPERIMENT_VARIANT: 'variant',
     TARGET_ELEMENT: '[data-testid="plans"]',
-    PLAN_CARD_SELECTOR: '[data-testid^="plan-card-PRD_PREPAID_"]', 
-	FILTER_MAPPING: {
+    PLAN_CARD_SELECTOR: '[data-testid^="plan-card-PRD_PREPAID_"]',
+    FILTER_MAPPING: {
         expiry7: ['7 day expiry'],
         expiry28: ['28 day expiry'],
         expiry185: ['6 month expiry'],
@@ -22,53 +22,49 @@ const DCP18599CONSTANTS = {
                     <span>
                         <input id="expiry7" type="checkbox" name="deviceSelector" value="7 day expiry">
                         <label for="expiry7">7 day plan
-                        <span>
-							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
-								role="presentation">
-								<g stroke-width="2" fill="none" fill-rule="evenodd">
-									<path d="M0 0h24v24H0z"></path>
-									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
-								</g>
-							</svg></span>
+                            <span>
+                                <svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                                    <g stroke-width="2" fill="none" fill-rule="evenodd">
+                                        <path d="M0 0h24v24H0z"></path>
+                                        <path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
+                                    </g>
+                                </svg></span>
                         </label>
                     </span>
                     <span>
                         <input id="expiry28" type="checkbox" name="deviceSelector" value="28 day expiry">
                         <label for="expiry28">28 day plan
-                        <span>
-							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
-								role="presentation">
-								<g stroke-width="2" fill="none" fill-rule="evenodd">
-									<path d="M0 0h24v24H0z"></path>
-									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
-								</g>
-							</svg></span>
+                            <span>
+                                <svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                                    <g stroke-width="2" fill="none" fill-rule="evenodd">
+                                        <path d="M0 0h24v24H0z"></path>
+                                        <path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
+                                    </g>
+                                </svg></span>
                         </label>
                     </span>
                     <span>
                         <input id="expiry185" type="checkbox" name="deviceSelector" value="6 month expiry">
                         <label for="expiry185">6 month plan
-                        <span>
-							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
-								role="presentation">
-								<g stroke-width="2" fill="none" fill-rule="evenodd">
-									<path d="M0 0h24v24H0z"></path>
-									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
-								</g>
-							</svg></span>
+                            <span>
+                                <svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                                    <g stroke-width="2" fill="none" fill-rule="evenodd">
+                                        <path d="M0 0h24v24H0z"></path>
+                                        <path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
+                                    </g>
+                                </svg></span>
                         </label>
                     </span>
                     <span>
                         <input id="expiry365" type="checkbox" name="deviceSelector" value="12 month expiry">
                         <label for="expiry365">12 month plan
-                        <span>
-							<svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg"
-								role="presentation">
-								<g stroke-width="2" fill="none" fill-rule="evenodd">
-									<path d="M0 0h24v24H0z"></path>
-									<path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
-								</g>
-							</svg></span>
+                            <span>
+                                <svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                                    <g stroke-width="2" fill="none" fill-rule="evenodd">
+                                        <path d="M0 0h24v24H0z"></path>
+                                        <path d="M20 4L4 20M4 4l16 16" stroke="#FFF" stroke-linecap="round"></path>
+                                    </g>
+                                </svg></span>
                         </label>
                     </span>
                 </div>
@@ -106,6 +102,7 @@ const DCP18599OBJ = {
     observer: null,
     _mutationTimer: null,
     _resizeTimer: null,
+    _resetTimer: null,
 
     // ==================== INIT ====================
     applyChanges: function () {
@@ -168,21 +165,27 @@ const DCP18599OBJ = {
             }
         });
 
-        // capture phase interception: when reaching the last page, prevent slick from sliding further (slick thinks there are more slides)
+        // capture phase: stop slick from sliding past the last visible page (slick thinks there are more slides)
         document.addEventListener('click', e => {
             if (!e.target.closest) return;
             const carousel = this.getCarousel();
             if (!carousel || !carousel.contains(e.target)) return;
 
-            if (e.target.closest('.slick-next')) {
+            const isNext = !!e.target.closest('.slick-next');
+            const isControl = isNext || !!e.target.closest('.slick-prev') || !!e.target.closest('.slick-dots');
+            if (!isControl) return;
+
+            // a real user click takes over: stop any pending “go back to first page” retries
+            // (our own programmatic dot clicks are not trusted events, so they don’t cancel it)
+            if (e.isTrusted) clearTimeout(this._resetTimer);
+
+            if (isNext) {
                 const max = Math.max(0, this.getVisibleCount() - this.slidesToShow);
-                if (this.getPos() >= max) {
+                if (this.getCurrentSlide() >= max) {
                     e.preventDefault();
                     e.stopPropagation();
                     return;
                 }
-            } else if (!e.target.closest('.slick-prev') && !e.target.closest('.slick-dots')) {
-                return;
             }
             setTimeout(() => this.updateArrows(), 60);
         }, true);
@@ -225,7 +228,7 @@ const DCP18599OBJ = {
 
     /*
      * The page renders two sets of cards simultaneously: the desktop slick carousel and the mobile list.
-     * CSS media queries display only one of them at a time. Therefore, both sets need to be hidden/restored, and we cannot handle only one set based on screen width.
+     * CSS media queries display only one of them at a time, so both sets are hidden/restored.
      */
     getSlickContainers: function () {
         const track = this.getTrack();
@@ -264,7 +267,6 @@ const DCP18599OBJ = {
 
         const containers = [];
         cards.forEach(card => {
-			console.log('Processing card:', card);
             let node = card;
             while (node.parentElement && node.parentElement !== ancestor) node = node.parentElement;
             if (node.parentElement === ancestor && !containers.includes(node)) containers.push(node);
@@ -300,11 +302,23 @@ const DCP18599OBJ = {
         return Math.max(0, dots.findIndex(d => d.classList.contains('slick-active')));
     },
 
+    // slick’s real current slide: use the jQuery slick instance when available, otherwise the active dot
+    getCurrentSlide: function () {
+        const carousel = this.getCarousel();
+        try {
+            if (carousel && window.jQuery && window.jQuery.fn && window.jQuery.fn.slick) {
+                const instance = window.jQuery(carousel).slick('getSlick');
+                if (instance && typeof instance.currentSlide === 'number') return instance.currentSlide;
+            }
+        } catch (e) { /* not jQuery slick, fall back to the active dot */ }
+        return this.getPos();
+    },
+
     shouldShowPlan: function (plan, activeFilters) {
         if (!plan) return false;
         if (!activeFilters || activeFilters.length === 0) return true;
 
-        // Match on the expiry label (e.g. "7 day expiry") rather than the data allowance, which changes often
+        // Match on the expiry label (e.g. "7 day expiry”) rather than the data allowance, which changes often
         const labelEle = plan.querySelector('[data-testid="price-small-label"]');
         const expiryText = labelEle ? labelEle.textContent.trim().toLowerCase() : '';
         if (!expiryText) return false;
@@ -339,20 +353,49 @@ const DCP18599OBJ = {
         if (track) this.syncCarousel(resetPosition);
     },
 
-    // Scroll slick back to the first page: prefer using jQuery slick API, if not available (e.g., react-slick), click the first dot
+    /*
+     * Bring slick’s own state (currentSlide / active dot) back to the first slide.
+     * Only moving the track with CSS is not enough: if slick still thinks it is on slide N,
+     * the next arrow is blocked or jumps to the wrong place until prev is clicked.
+     * A click can also be ignored while slick is animating, so retry until it really is at slide 0.
+     */
     resetCarouselPosition: function () {
-        const carousel = this.getCarousel();
-        if (!carousel) return;
+        clearTimeout(this._resetTimer);
+        let tries = 0;
 
-        try {
-            if (window.jQuery && window.jQuery(carousel).hasClass('slick-initialized')) {
-                window.jQuery(carousel).slick('slickGoTo', 0, true);
+        const attempt = () => {
+            const carousel = this.getCarousel();
+            if (!carousel || this.getCurrentSlide() === 0) return true;
+
+            let done = false;
+            try {
+                if (window.jQuery && window.jQuery.fn && window.jQuery.fn.slick &&
+                    window.jQuery(carousel).hasClass('slick-initialized')) {
+                    window.jQuery(carousel).slick('slickGoTo', 0, true);
+                    done = this.getCurrentSlide() === 0;
+                }
+            } catch (e) { /* not jQuery slick, use the dot fallback below */ }
+
+            if (!done) {
+                // Click the first child inside the first dot (not a hard-coded <button>):
+                // some sliders bind onClick on the child (e.g. react-slick’s customPaging), some on the <li>;
+                // a click on the child works for both because it bubbles up to the <li>.
+                const firstDotItem = carousel.querySelector('.slick-dots li:first-child');
+                const target = firstDotItem && (firstDotItem.firstElementChild || firstDotItem);
+                console.log('[DCP-18599] reset slick position, current slide:', this.getCurrentSlide(), '| dot target:', target);
+                if (target) target.click();
+            }
+            return false;
+        };
+
+        const loop = () => {
+            if (attempt() || ++tries >= 10) {
+                setTimeout(() => this.updateArrows(), 60);
                 return;
             }
-        } catch (e) { /* Not jQuery slick, use the fallback below */ }
-
-        const firstDot = carousel.querySelector('.slick-dots li:first-child button');
-        if (firstDot && this.getPos() > 0) firstDot.click();
+            this._resetTimer = setTimeout(loop, 150);
+        };
+        loop();
     },
 
     // ==================== CAROUSEL (following the approach of the hide $40 script) ====================
@@ -420,7 +463,7 @@ const DCP18599OBJ = {
             track.style.transform = 'translate3d(0px, 0px, 0px)';
         }
 
-        // 5. Dots: only keep (visible - slidesToShow + 1) dots, hide from the end, always keep the first one, and renumber
+        // 4. Dots: only keep (visible - slidesToShow + 1) dots, hide from the end, always keep the first one, and renumber
         const dots = [...carousel.querySelectorAll('.slick-dots li')];
         const keep = Math.max(1, Math.min(dots.length, visible - this.slidesToShow + 1));
         dots.forEach((dot, index) => {
@@ -433,7 +476,7 @@ const DCP18599OBJ = {
             }
         });
 
-        // 6. When not enough to fill one screen, hide all arrows and dots
+        // 5. When not enough to fill one screen, hide all arrows and dots
         const hideControls = visible <= this.slidesToShow;
         carousel.querySelectorAll('.slick-prev, .slick-next, .slick-dots').forEach(el => {
             el.style.display = hideControls ? 'none' : '';
@@ -446,7 +489,7 @@ const DCP18599OBJ = {
         const carousel = this.getCarousel();
         if (!carousel) return;
         const max = Math.max(0, this.getVisibleCount() - this.slidesToShow);
-        const pos = this.getPos();
+        const pos = this.getCurrentSlide();
         const prev = carousel.querySelector('.slick-prev');
         const next = carousel.querySelector('.slick-next');
         if (prev) prev.classList.toggle('slick-disabled', pos <= 0);
@@ -460,7 +503,7 @@ const DCP18599OBJ = {
 
         const set = (selector, value) => {
             const el = document.querySelector(`.counter ${selector}`);
-            // If the value hasn't changed, do not write it to avoid triggering a MutationObserver loop
+            // If the value hasn’t changed, do not write it to avoid triggering a MutationObserver loop
             if (el && el.textContent !== String(value)) el.textContent = value;
         };
         set('.visible', visible);
