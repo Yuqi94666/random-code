@@ -3,6 +3,7 @@ const DCP18599CONSTANTS = {
     EXPERIMENT_VARIANT: 'variant',
     TARGET_ELEMENT: '[data-testid="plans"]',
     PLAN_CARD_SELECTOR: '[data-testid^="plan-card-PRD_PREPAID_"]',
+    ADD_TO_CART_SELECTOR: '[data-testid="select-plan-cta"]',
     FILTER_MAPPING: {
         expiry7: ['7 day expiry'],
         expiry28: ['28 day expiry'],
@@ -78,8 +79,8 @@ const DCP18599CONSTANTS = {
         .filter-section{background:rgb(244,244,244);}
         #DCP-18599-Prepaid-filter{max-width:1180px;margin:0 auto;padding:20px 10px;margin-bottom: -48px;}
         #DCP-18599-Prepaid-filterHolder{max-width:1180px;margin:0 auto;padding:20px 10px;}
-        #DCP-18599-Prepaid-filterHolder .title{padding:16px 0;font-size:18px;font-weight:700;}
-        #DCP-18599-Prepaid-filterHolder .counter{padding:20px 0 10px 0;font-size:18px;}
+        #DCP-18599-Prepaid-filterHolder .title{padding:16px 10px;font-size:18px;}
+        #DCP-18599-Prepaid-filterHolder .counter{padding:20px 0 10px 10px;font-size:18px;}
         #DCP-18599-Prepaid-filterHolder span{display:inline-block;}
         #DCP-18599-Prepaid-filterHolder span input{opacity:0;width:0;height:0;}
         #DCP-18599-Prepaid-filterHolder span label{display:inline-flex;padding:6px 12px 6px 20px;border-radius:20px;background:#fff;cursor:pointer;margin:4px 0;}
@@ -195,6 +196,76 @@ const DCP18599OBJ = {
             clearTimeout(this._resizeTimer);
             this._resizeTimer = setTimeout(() => this.applyFilters(this.currentFilters, false), 300);
         });
+
+        // add-to-cart click inside a plan card (delegated, survives slick/React re-renders)
+        document.addEventListener('click', e => {
+            if (!e.target.closest || !e.isTrusted) return;
+            const cta = e.target.closest(DCP18599CONSTANTS.ADD_TO_CART_SELECTOR);
+            if (!cta) return;
+            const plan = cta.closest(DCP18599CONSTANTS.PLAN_CARD_SELECTOR);
+            if (!plan) return;
+
+            const planId = (plan.getAttribute('data-testid') || plan.id || '').replace('plan-card-', '');
+            const filters = this.currentFilters && this.currentFilters.length ? this.currentFilters.join('+') : 'none';
+            this.tracking(`add to cart | ${planId} | filter: ${filters}`);
+        }, true);
+
+		this.bindSwipe();
+    },
+	isSwipeBlocked: function (target) {
+        if (!this.currentFilters.length || !target || !target.closest) return false;
+        const carousel = this.getCarousel();
+        const list = carousel && carousel.querySelector('.slick-list');
+        return !!list && list.contains(target) && !!list.getClientRects().length;
+    },
+
+    bindSwipe: function () {
+        let start = null;
+        const MIN_DISTANCE = 40;
+
+        document.addEventListener('touchstart', e => {
+            if (!this.isSwipeBlocked(e.target) || !e.touches || !e.touches.length) return;
+            e.stopPropagation();
+            start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }, true);
+
+        document.addEventListener('touchmove', e => {
+            if (start) e.stopPropagation();
+        }, { capture: true, passive: true });
+
+        document.addEventListener('touchend', e => {
+            if (!start) return;
+            e.stopPropagation();
+            const touch = e.changedTouches && e.changedTouches[0];
+            const from = start;
+            start = null;
+            if (!touch) return;
+
+            const dx = touch.clientX - from.x;
+            const dy = touch.clientY - from.y;
+            if (Math.abs(dx) < MIN_DISTANCE || Math.abs(dx) < Math.abs(dy)) return; // not a horizontal swipe
+            this.swipeTo(dx < 0 ? 'next' : 'prev');
+        }, true);
+
+        document.addEventListener('touchcancel', e => {
+            if (!start) return;
+            e.stopPropagation();
+            start = null;
+        }, true);
+
+        // desktop mouse drag: same problem, just don’t let slick start the drag
+        document.addEventListener('mousedown', e => {
+            if (this.isSwipeBlocked(e.target)) e.stopPropagation();
+        }, true);
+    },
+
+    swipeTo: function (direction) {
+        const carousel = this.getCarousel();
+        if (!carousel) return;
+        // everything fits on one screen: nothing to swipe to
+        if (this.getVisibleCount() <= this.slidesToShow) return;
+        const arrow = carousel.querySelector(direction === 'next' ? '.slick-next' : '.slick-prev');
+        if (arrow) arrow.click();
     },
 
     // ==================== HELPERS ====================
